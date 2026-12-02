@@ -18,36 +18,31 @@
 <link rel="apple-touch-icon" href="/img/tomo-portrait.webp">
 <link rel="preload" href="/fonts/heros-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/dinish-cn-900.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/css/site.css">
-<link rel="stylesheet" href="/css/docs.css">
+<link rel="stylesheet" href="/css/site.css?v=1202e">
+<link rel="stylesheet" href="/css/docs.css?v=1202e">
+<link rel="stylesheet" href="/css/theme.css?v=1202e">
 </head>
 <body class="docs-page">
 <header class="nav solid" id="nav"><div class="nav-in">
   <a class="brand" href="/" aria-label="Tomo Desk, home"><span class="bar"></span>Tomo<span class="sub">Desk</span></a>
   <nav class="links" aria-label="Main">
-    <a href="/#about">About</a>
-    <a href="/#how">How it works</a>
     <a href="/#pricing">Pricing</a>
-    <a href="/#faq">FAQ</a>
     <a href="/docs/" aria-current="page">Docs</a>
-    <a href="/app/">Dashboard</a>
     <a href="https://x.com/tomo_stream" class="ext xf" target="_blank" rel="noopener" aria-label="Follow on X">Follow on <svg class="xg" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
-    <a href="https://tomo-ai.fun/" class="ext">tomo-ai.fun<svg viewBox="0 0 10 10" width="9" height="9" aria-hidden="true"><path d="M2 8l6-6M3 2h5v5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></a>
   </nav>
-  <div class="nav-r"><a class="mini" href="/#get">Download</a><button class="burger" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><span></span></button></div>
+  <div class="nav-r"><button class="burger" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><span></span></button></div>
 </div>
-<nav class="mnav" id="mnav" aria-label="Mobile">
-  <a href="/#about">About</a><a href="/#how">How it works</a><a href="/#pricing">Pricing</a><a href="/#faq">FAQ</a><a href="/docs/">Docs</a><a href="/app/">Dashboard</a><a href="https://x.com/tomo_stream" class="xf" target="_blank" rel="noopener" aria-label="Follow on X">Follow on <svg class="xg" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a href="https://tomo-ai.fun/">tomo-ai.fun</a><a href="/#get">Download</a>
+<nav class="mnav" id="mnav" aria-label="Mobile"><a href="/#pricing">Pricing</a><a href="/docs/">Docs</a><a href="https://x.com/tomo_stream" class="xf" target="_blank" rel="noopener" aria-label="Follow on X">Follow on <svg class="xg" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
 </nav></header>
 <main class="docs">
-<aside class="side" aria-label="Docs sections"><details id="toc" open><summary><span>On this page</span><b id="tocCur">Install</b></summary><nav id="tocNav"><a href="#install">Install</a><a href="#first-run">First run</a><a href="#moving">Moving and talking to Tomo</a><a href="#alerts">Alerts and signal types</a><a href="#settings">Settings</a><a href="#buying">Buying from the balloon</a><a href="#account">Account and dashboard pairing</a><a href="#free-vs-pro">Free vs Pro</a><a href="#paying">Paying for Pro</a><a href="#safety">Safety and keys</a><a href="#data">Data from Coingecko</a><a href="#troubleshooting">Troubleshooting</a><a href="#changelog">Changelog</a></nav></details></aside>
+<aside class="side" aria-label="Docs sections"><details id="toc" open><summary><span>On this page</span><b id="tocCur">Install</b></summary><nav id="tocNav"><a href="#install">Install</a><a href="#first-run">First run</a><a href="#moving">Moving and talking to Tomo</a><a href="#alerts">Alerts and signal types</a><a href="#news">News balloons</a><a href="#settings">Settings</a><a href="#buying">Buying from the balloon</a><a href="#account">Account and dashboard pairing</a><a href="#free-vs-pro">Free vs Pro</a><a href="#paying">Paying for Pro</a><a href="#safety">Safety and keys</a><a href="#data">Data from Coingecko</a><a href="#troubleshooting">Troubleshooting</a><a href="#changelog">Changelog</a></nav></details></aside>
 <article class="doc">
 <h1>Docs</h1>
 <p class="note"><b>Early access.</b> Every feature is open to everyone right now. Where this page mentions Free and Pro limits, they apply once Pro launches.</p>
 
 <section id="install">
 <h2>Install</h2>
-<p class="note"><b>Status.</b> The installers are not published yet. This page describes the first build, so the download buttons on the home page say coming soon until it is out.</p>
+<p class="note"><b>Current version.</b> 0.1.1 for Windows and Mac. The installers are free and the download buttons are on the home page.</p>
 <h3>Windows</h3>
 <ol>
 <li>Download the installer for Windows 10 or 11, 64-bit. It comes as an <code>.msi</code> or a setup <code>.exe</code>. Either one works.</li>
@@ -125,6 +120,22 @@
 <li><b>New pool:</b> the pool is under 24 hours old.</li>
 <li><b>One big trade:</b> a single trade is more than 30 percent of the last hour.</li>
 </ul>
+</section>
+
+<section id="news">
+<h2>News balloons</h2>
+<p>Now and then Tomo pops up a headline. News about the tokens on your watchlist always comes first. Other headlines are picked from six categories, and you decide which ones you want.</p>
+<ul>
+<li><b>Your tokens:</b> news about tokens on your watchlist.</li>
+<li><b>Solana:</b> Solana and its main apps.</li>
+<li><b>Crypto market:</b> Bitcoin, Ethereum, ETFs and the wider market.</li>
+<li><b>Tech and AI:</b> AI, chips and big tech.</li>
+<li><b>US and macro:</b> rates, inflation, tariffs and US policy.</li>
+<li><b>Stocks:</b> the stock market and company earnings. This one is off until you switch it on.</li>
+</ul>
+<p>Each balloon shows a small category tag, the headline, the source, how long ago it was posted and a thumbnail. Press Read to open the story in your browser, or Later to dismiss it.</p>
+<p>News follows the same quiet hours and balloon limits as price alerts. On top of that, headlines that are not about your tokens are spaced out: the default is one every 45 minutes, and you can set anywhere from 30 to 240 minutes. Headlines about your own tokens skip that gap. Turn news off, or switch single categories, in the dashboard under Alerts or in the Tomo settings.</p>
+<p>Headlines come from Coingecko. Data by <a href="https://www.coingecko.com/en/api?utm_source=tomo-desk&amp;utm_medium=referral" target="_blank" rel="noopener">Coingecko API</a>.</p>
 </section>
 
 <section id="settings">
@@ -253,6 +264,7 @@
 <li>Price history, for the small chart in each balloon.</li>
 <li>Recent trades, to spot a single trade that dominates the hour.</li>
 <li>Token search, so you can ask about a token by name.</li>
+<li>News headlines, for the news balloons.</li>
 </ul>
 <p>Requests go through Tomo's server, which keeps a short cache so many users share one set of calls. That is also where fair-use limits are applied, and where the Free delay will apply once Pro launches. Swap quotes come from Jupiter on the swap page, not from Coingecko.</p>
 <p>When you ask Tomo a question he first fetches the numbers, then phrases an answer from them. If the phrasing service is not available, he gives you the numbers in a plain sentence. Data by <a href="https://www.coingecko.com/en/api?utm_source=tomo-desk&amp;utm_medium=referral" target="_blank" rel="noopener">Coingecko API</a>.</p>
@@ -287,11 +299,12 @@
 <section id="changelog">
 <h2>Changelog</h2>
 <div class="rel">
-<h3>0.1.0 <span class="pill">First build, coming soon</span></h3>
+<h3>0.1.1 <span class="pill">First build</span></h3>
 <ul>
 <li>Tomo on your desktop in a transparent, always-on-top window you can click through.</li>
 <li>Radar alerts for volume spikes, price moves, new pools, liquidity drops and risk flags.</li>
 <li>Watchlist, presets, quiet hours and filters.</li>
+<li>News balloons in six categories, with a limit on how often general headlines appear.</li>
 <li>Chat bubble with answers from Coingecko data.</li>
 <li>Buy from the balloon through Jupiter, signed in your own wallet.</li>
 <li>Wallet sign-in, computer pairing and settings sync.</li>
@@ -303,7 +316,10 @@
 
 </article>
 </main>
-<footer class="foot"><div class="foot-in"><span>© 2026 Tomo Desk</span><a class="cg" href="https://www.coingecko.com/en/api?utm_source=tomo-desk&amp;utm_medium=referral" target="_blank" rel="noopener">Data by Coingecko API</a></div></footer>
-<script src="/js/docs.js"></script>
+<footer class="foot"><div class="foot-in"><span>© 2026 Tomo Desk</span><a href="https://tomo-ai.fun/" target="_blank" rel="noopener">tomo-ai.fun</a><a class="cg" href="https://www.coingecko.com/en/api?utm_source=tomo-desk&amp;utm_medium=referral" target="_blank" rel="noopener">Data by Coingecko API</a></div></footer>
+<script src="/js/docs.js?v=1202e"></script>
+<script src="/js/config.js?v=1202e"></script>
+<script src="/js/tomo-api.js?v=1202e"></script>
+<script src="/js/account.js?v=1202e"></script>
 </body>
 </html>

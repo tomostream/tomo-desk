@@ -28,6 +28,23 @@
 
   var S = { me: null, settings: null, plans: null, health: null, tab: "profile", devices: null, saving: "", watchTokens: {} };
 
+  var NEWS_CATS = [
+    ["tokens", "Your tokens", "News about tokens on your watchlist. Always first in line."],
+    ["solana", "Solana", "Solana and its main apps."],
+    ["market", "Crypto market", "Bitcoin, Ethereum, ETFs and the wider market."],
+    ["tech", "Tech and AI", "AI, chips and big tech."],
+    ["macro", "US and macro", "Rates, inflation, tariffs and US policy."],
+    ["stocks", "Stocks", "Stock market and company earnings."]
+  ];
+  var NEWS_DEFAULT = { enabled: true, categories: { tokens: true, solana: true, market: true, tech: true, macro: true, stocks: false }, gapMinutes: 45 };
+  function newsOf(s) {
+    var n = s.news || {};
+    var c = n.categories || {};
+    var out = { enabled: n.enabled !== false, categories: {}, gapMinutes: typeof n.gapMinutes === "number" ? n.gapMinutes : 45 };
+    NEWS_CATS.forEach(function (k) { out.categories[k[0]] = typeof c[k[0]] === "boolean" ? c[k[0]] : NEWS_DEFAULT.categories[k[0]]; });
+    return out;
+  }
+
   var TABS = [
     ["profile", "Profile"], ["alerts", "Alerts"], ["watchlist", "Watchlist"], ["buy", "Quick buy"], ["devices", "Devices"], ["upgrade", "Upgrade"]
   ];
@@ -126,6 +143,20 @@
   }
   function pct(n) { return (n >= 0 ? "+" : "") + n.toFixed(1) + "%"; }
 
+  // ---- news balloons ----
+  function vNews(s) {
+    var n = newsOf(s);
+    s.news = n;
+    return h("div", { class: "panel", id: "newsPanel" }, h("h2", null, "News"),
+      h("p", { class: "hint" }, "Tomo pops up a headline now and then. News about your own tokens comes first and ignores the gap below."),
+      toggle("News balloons", "Turn all headline balloons on or off.", n.enabled, function (on) { change(function (x) { x.news = newsOf(x); x.news.enabled = on; }, true); }),
+      h("div", { class: "newscats" }, NEWS_CATS.map(function (k) {
+        return toggle(k[1], k[2], n.categories[k[0]], function (on) { change(function (x) { x.news = newsOf(x); x.news.categories[k[0]] = on; }); }, !n.enabled);
+      })),
+      h("div", { class: "row2" }, field("Minutes between other headlines", numInput(n.gapMinutes, 30, 240, 5, function (v) { change(function (x) { x.news = newsOf(x); x.news.gapMinutes = v; }); }, !n.enabled), "At least 30 and at most 240. The default is 45.")),
+      h("p", { class: "hint" }, "News from CoinGecko. ", credit()));
+  }
+
   // ---- profile ----
   function vProfile() {
     var m = S.me, l = lim();
@@ -208,6 +239,7 @@
       h("div", { class: "panel" }, h("h2", null, "Filters", l.customFilters ? null : proTag()),
         h("div", { class: "row2" }, field("Minimum liquidity", liq, "Tokens with less liquidity are skipped."), field("Minimum market cap", cap)),
         l.customFilters ? null : h("p", { class: "hint" }, "Free offers fixed steps. Pro lets you type any value.")),
+      vNews(s),
       h("div", { class: "panel" }, h("h2", null, "Tomo"),
         field("Personality", h("select", { onchange: function (e) { change(function (x) { x.personality = e.target.value; }); } }, [["cheerful", "Cheerful"], ["calm", "Calm"], ["dry", "Dry"]].map(function (o) { return h("option", { value: o[0], selected: s.personality === o[0] }, o[1]); }))),
         toggle("React to the market", "Cheers on green days, sulks on red ones.", s.moodReactions, function (on) { change(function (x) { x.moodReactions = on; }); }),

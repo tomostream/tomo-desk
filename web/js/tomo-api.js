@@ -5,7 +5,10 @@
   var KEY = "tomo.session.v1";
 
   function load() { try { return JSON.parse(localStorage.getItem(KEY)) || null; } catch (e) { return null; } }
-  function store(s) { if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY); }
+  function store(s) {
+    if (s) localStorage.setItem(KEY, JSON.stringify(s)); else localStorage.removeItem(KEY);
+    try { window.dispatchEvent(new Event("tomo-session")); } catch (e) {}
+  }
 
   var session = load();
   var refreshing = null;

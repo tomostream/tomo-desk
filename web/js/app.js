@@ -84,53 +84,27 @@ function fitPortholes(){
   });
 }
 
-var bwSprite=null;
-function fitMock(){
-  var pg=document.getElementById("bwPage"),pet=document.getElementById("bwPet"),wall=document.getElementById("bwWall");
-  if(!pg||!pet)return;
-  var w=pg.clientWidth,h=pg.clientHeight;if(!w||!h)return;
-  if(!bwSprite){bwSprite=new Sprite(document.getElementById("bwSp"),1);bwSprite.set("point")}
-  var fig=clamp(Math.min(h*.5,w*.3),90,190),S=fig/FIG,line=h-20;
-  bwSprite.setScale(S);
-  pet.style.width=CW*S+"px";pet.style.height=CH*S+"px";
-  pet.style.bottom=(5-(CH-199)*S)+"px";
-  var UL=24,UW=1826,s=Math.max(w/UW,line/972);
-  wall.style.width=1920*s+"px";wall.style.height=1728*s+"px";
-  wall.style.left=((w-UW*s)/2-UL*s)+"px";wall.style.top=(line-972*s)+"px";
-}
-/* ---------- hero layout ---------- */
-var hero=$("top"),heroCopy=$("heroCopy"),bgImg=$("bgImg"),tomo=$("tomo"),tomoSp=$("tomoSp"),stage=$("stage");
+/* ---------- Tomo in the About window ---------- */
+var hero=$("top"),heroCopy=$("heroCopy"),aboutVis=$("aboutVis"),bwPage=$("bwPage"),tomo=$("tomo"),tomoSp=$("tomoSp"),stage=$("stage");
 var bal=$("bal"),balIn=$("balIn"),balTail=$("balTail");
-var L={dock:false,tzl:0,tzr:0,bzl:0,bzr:0,W:0,H:0,mobile:false,S:1,figH:200,ym:600,zl:0,zr:0,home:0,cw:0,ch:0,feet:0,copyTop:0,copyBot:0,copyR:0};
+var L={dock:false,tzl:0,tzr:0,bzl:0,bzr:0,W:0,H:0,mobile:false,S:1,figH:200,ym:600,zl:0,zr:0,home:0,cw:0,ch:0,feet:0,pt:0,pb:0};
 var main=new Sprite(tomoSp,1);main.set("idle");
 var X=0;
 function layout(){
-  var hr=hero.getBoundingClientRect(),cr=heroCopy.getBoundingClientRect();
-  var W=hr.width,H=hr.height;
-  L.W=W;L.H=H;L.mobile=W<900;
-  // copy rect in hero coords (undo any transform change: copy is centered and static)
-  L.copyTop=cr.top-hr.top;L.copyBot=cr.bottom-hr.top;L.copyR=cr.right-hr.left;
-  var figH=L.mobile?clamp(H*.26,150,185):clamp(H*.28,220,320);
+  var sr=stage.getBoundingClientRect(),pr=bwPage.getBoundingClientRect();
+  var W=sr.width,H=sr.height;if(!W||!pr.height)return;
+  L.W=W;L.H=H;L.mobile=W<560;
+  var pt=pr.top-sr.top,pb=pr.bottom-sr.top,pl=pr.left-sr.left,pright=pr.right-sr.left,ph=pb-pt;
+  L.pt=pt;L.pb=pb;
+  var figH=L.mobile?clamp(ph*.3,120,150):clamp(ph*.46,100,200);
   var S=figH/FIG;L.S=S;L.figH=figH;L.cw=CW*S;L.ch=CH*S;L.feet=199*S;
-  var ym;
-  if(L.mobile)ym=L.copyBot+figH+14;
-  else ym=Math.max(L.copyBot+24,.64*H);
-  ym=Math.min(ym,H-2-15-(CH*S-L.feet));
-  L.ym=ym;
-  // background: machine-top line (asset y 972 of 1728) lands on ym
-  var UL=24,UW=1826;
-  var s=Math.max(W/UW,ym/972,(H-ym)/756);
-  bgImg.parentNode.classList.add("js");
-  bgImg.style.width=1920*s+"px";bgImg.style.height=1728*s+"px";
-  bgImg.style.left=((W-UW*s)/2-UL*s)+"px";bgImg.style.top=(ym-972*s)+"px";bgImg.style.transform="none";
-  // walking zone
-  var half=60*S,fl=half+14,fr=W-half-14;
-  if(L.mobile){L.zl=fl;L.zr=fr}
-  else{L.zl=L.copyR+30+half;L.zr=W-30-half;if(L.zr<L.zl)L.zr=L.zl}
-  // narrow desktops: no room beside the headline, so the tour docks its balloon and uses the full width
-  L.dock=L.mobile||(L.zr-L.zl<100);
-  L.tzl=L.dock?fl:L.zl;L.tzr=L.dock?fr:L.zr;
-  L.bzl=Math.min(L.zl,L.tzl);L.bzr=Math.max(L.zr,L.tzr);
+  // feet stand on the pink floor, near the bottom of the window
+  var feetY=pb-Math.max(14,ph*.1);
+  L.ym=feetY-15;
+  var half=60*S;
+  L.zl=pl+half+10;L.zr=pright-half-10;if(L.zr<L.zl)L.zr=L.zl;
+  L.dock=false;
+  L.tzl=L.zl;L.tzr=L.zr;L.bzl=L.zl;L.bzr=L.zr;
   L.home=L.zl+(L.zr-L.zl)*.62;
   main.setScale(S);
   tomo.style.width=L.cw+"px";tomo.style.height=L.ch+"px";
@@ -138,7 +112,7 @@ function layout(){
   place();placeBal();
 }
 function place(){tomo.style.transform="translate("+(X-L.cw/2)+"px,"+(L.ym+15-L.feet)+"px)"}
-var rsz;window.addEventListener("resize",function(){clearTimeout(rsz);rsz=setTimeout(function(){layout();fitPortholes();fitMock()},60)});
+var rsz;window.addEventListener("resize",function(){clearTimeout(rsz);rsz=setTimeout(function(){layout();fitPortholes()},60)});
 
 /* ---------- walking ---------- */
 var moveTok=0;
@@ -211,25 +185,16 @@ function showAmb(m){
 function hideBal(){bal.classList.remove("on");clearInterval(altTimer)}
 function placeBal(){
   var W=L.W;if(!W)return;
-  var tour=balMode==="tour",docked=L.dock;
-  var bw=docked?Math.min(W-28,tour?400:320):(tour?Math.min(380,Math.max(300,W*.26)):300);
+  var tour=balMode==="tour";
+  var bw=Math.min(W-8,tour?Math.min(380,Math.max(300,W*.5)):300);
   bal.style.width=bw+"px";
-  bal.classList.toggle("dock",docked);
+  bal.classList.remove("dock");
   var bh=bal.offsetHeight||140;
-  var left,top;
-  if(docked){left=(W-bw)/2;top=tour?68:Math.max(66,L.copyTop-bh-16);
-    if(!tour&&top+bh>L.copyTop-6)top=66}
-  else{
-    var headY=L.ym-L.figH*1.0;
-    top=headY-bh-16;
-    left=X-bw/2;
-    left=clamp(left,12,W-bw-12);
-    var bottom=top+bh;
-    if(bottom>L.copyTop-8&&left<L.copyR+12){left=Math.min(L.copyR+12,W-bw-12)}
-    if(top<66){top=66}
-    var tx=clamp(X-left,26,bw-26);
-    balTail.style.left=tx+"px";
-  }
+  var headY=L.ym-L.figH*1.0+L.figH*.04;
+  var top=headY-bh-16;
+  var left=clamp(X-bw/2,4,W-bw-4);
+  top=L.mobile?Math.max(top,L.pt+4):Math.max(top,-150);
+  balTail.style.left=clamp(X-left,26,bw-26)+"px";
   bal.style.transform="";
   bal.style.left=left+"px";bal.style.top=top+"px";
 }
@@ -277,14 +242,12 @@ async function goStep(i){
 function startTour(){
   ++token;mode="tour";tomo.classList.remove("hint");hideBal();
   document.body.classList.add("touring");
-  if(L.dock)heroCopy.style.cssText+=";opacity:0;visibility:hidden";
   goStep(0);
 }
 function nextStep(){if(mode==="tour")goStep((idx+1)%TOUR.length)}
 async function endTour(){
   if(mode!=="tour")return;
   ++stepTok;hideBal();mode="ambient";
-  heroCopy.style.opacity="";heroCopy.style.visibility="";
   document.body.classList.remove("touring");
   main.set("idle");
   await moveTo(L.home);
@@ -293,10 +256,14 @@ async function endTour(){
 tomo.addEventListener("click",function(){if(mode==="ambient")startTour();else nextStep()});
 document.addEventListener("keydown",function(e){if(e.key==="Escape"&&mode==="tour")endTour()});
 
-layout();fitPortholes();fitMock();
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){layout();fitPortholes();fitMock()});
-bgImg.addEventListener("load",layout);
-window.addEventListener("load",function(){layout();fitPortholes();fitMock()});
+layout();fitPortholes();
+if(document.fonts&&document.fonts.ready)document.fonts.ready.then(function(){layout();fitPortholes()});
+var wallImg=$("bwWall");if(wallImg)wallImg.addEventListener("load",layout);
+window.addEventListener("load",function(){layout();fitPortholes()});
 window.__tomo={state:function(){return{mode:mode,idx:idx,X:X,L:L,anim:main.name}},end:endTour,start:startTour,next:nextStep};
-ambient(true);
+var started=false;
+function begin(){if(started)return;started=true;layout();ambient(true)}
+if("IntersectionObserver" in window){
+  new IntersectionObserver(function(en,o){if(en[0].isIntersecting){o.disconnect();begin()}},{threshold:.35}).observe(aboutVis);
+}else begin();
 })();
