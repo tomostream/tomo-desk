@@ -66,13 +66,45 @@
       "icons/icon.ico"
     ],
     "macOS": {
-      "minimumSystemVersion": "11.0"
+      "minimumSystemVersion": "11.0",
+      "dmg": {
+        "background": "installer/dmg-background.png",
+        "windowSize": {
+          "width": 660,
+          "height": 400
+        },
+        "windowPosition": {
+          "x": 200,
+          "y": 120
+        },
+        "appPosition": {
+          "x": 180,
+          "y": 225
+        },
+        "applicationFolderPosition": {
+          "x": 480,
+          "y": 225
+        }
+      }
     },
     "windows": {
       "nsis": {
-        "installMode": "currentUser"
+        "installMode": "currentUser",
+        "headerImage": "installer/nsis-header.bmp",
+        "sidebarImage": "installer/nsis-sidebar.bmp",
+        "installerIcon": "icons/icon.ico",
+        "languages": [
+          "English"
+        ],
+        "displayLanguageSelector": false
+      },
+      "wix": {
+        "bannerPath": "installer/wix-banner.bmp",
+        "dialogImagePath": "installer/wix-dialog.bmp",
+        "language": "en-US"
       }
-    }
+    },
+    "longDescription": "Tomo Desk puts a small chibi companion on your desktop. He watches your watchlist and taps you when a token moves. You approve every trade in your own wallet."
   },
   "plugins": {
     "deep-link": {

@@ -147,11 +147,11 @@ function closeBalloon(): void {
   hitDirty = true;
 }
 
-function showBalloon(content: HTMLElement, opts: { ttl: number; anim?: AnimName; onClose?: () => void }): void {
+function showBalloon(content: HTMLElement, opts: { ttl: number; anim?: AnimName; onClose?: () => void; cls?: string }): void {
   if (chatEl) return; // never cover a conversation
   closeBalloon();
   closeMenu();
-  const bal = h("div", { class: "bal", dataset: { hit: "1" } }, content, h("i", { class: "tail" }));
+  const bal = h("div", { class: "bal" + (opts.cls ? " " + opts.cls : ""), dataset: { hit: "1" } }, content, h("i", { class: "tail" }));
   bal.append(h("button", { class: "x", "aria-label": "Close", onclick: closeBalloon }, "\u00d7"));
   layer.append(bal);
   balloon = bal;
@@ -164,8 +164,9 @@ function showBalloon(content: HTMLElement, opts: { ttl: number; anim?: AnimName;
   balloonTimer = window.setTimeout(closeBalloon, opts.ttl);
 }
 
-function toast(text: string, extra?: HTMLElement[], ttl = 7000, anim: AnimName = "wave"): void {
-  showBalloon(h("div", {}, h("p", {}, text), extra?.length ? h("div", { class: "acts" }, ...extra) : null), { ttl, anim });
+/** On-brand notification: accent bar, optional serif title, and a calm sprite pose. */
+function toast(text: string, extra?: HTMLElement[], ttl = 7000, anim: AnimName = "wave", o: { title?: string; kind?: "ok" | "warn" } = {}): void {
+  showBalloon(h("div", {}, o.title ? h("div", { class: "ttl" }, o.title) : null, h("p", {}, text), extra?.length ? h("div", { class: "acts" }, ...extra) : null), { ttl, anim, cls: "toast" + (o.kind ? " " + o.kind : "") });
 }
 
 function metric(label: string, value: string, cls = ""): HTMLElement {
@@ -187,14 +188,14 @@ function buyButton(mint: string, symbol: string): HTMLElement {
 async function buy(mint: string, symbol: string): Promise<void> {
   const q = settings.quickBuy;
   if (q.amountSol > q.maxPerTradeSol) {
-    toast(`Your default ${q.amountSol} SOL is above your ${q.maxPerTradeSol} SOL limit. Change it in Settings first.`, [h("button", { class: "btn", onclick: () => openPanel("buy") }, "Settings")], 9000, "think");
+    toast(`Your default ${q.amountSol} SOL is above your ${q.maxPerTradeSol} SOL limit. Change it in Settings first.`, [h("button", { class: "btn", onclick: () => openPanel("buy") }, "Settings")], 9000, "think", { title: "Over your limit", kind: "warn" });
     return;
   }
   try {
     await openUrl(jupiterSwapUrl(mint));
-    toast(`Opened Jupiter for ${symbol}. Check the route and slippage there, then approve in your wallet.`, undefined, 8000, "point");
+    toast(`Check the route and slippage there, then approve in your wallet.`, undefined, 8000, "point", { title: `Jupiter is open for ${symbol}` });
   } catch {
-    toast("I could not open your browser. Copy the token address and swap on Jupiter.", undefined, 8000, "sad");
+    toast("Copy the token address and swap on Jupiter.", undefined, 8000, "sad", { title: "I could not open your browser", kind: "warn" });
   }
 }
 
@@ -205,7 +206,7 @@ async function watch(mint: string): Promise<void> {
   settings = saveSettings({ watchlist: [...settings.watchlist, mint] });
   void emit("settings-changed");
   pushSoon();
-  toast("Added. I will keep an eye on it.", undefined, 5000, "cheer");
+  toast("I will keep an eye on it.", undefined, 5000, "cheer", { title: "On your list", kind: "ok" });
 }
 
 function radarBalloon(sig: Signal): void {
@@ -266,7 +267,7 @@ function toggleMute(): void {
   rt.muted = !rt.muted;
   saveRuntime(rt);
   closeBalloon();
-  toast(rt.muted ? "Muted. I will stay quiet until you unmute me." : "Alerts are back on.", undefined, 4500, rt.muted ? "idle" : "wave");
+  toast(rt.muted ? "I will stay quiet until you unmute me." : "I will tap you when something moves.", undefined, 4500, rt.muted ? "idle" : "wave", { title: rt.muted ? "Muted" : "Alerts are back", kind: rt.muted ? undefined : "ok" });
 }
 function sleep(): void {
   closeBalloon();
@@ -406,9 +407,9 @@ async function handleLink(url: string): Promise<void> {
     await syncSettings();
     settings = loadSettings();
     void emit("auth-changed");
-    toast(`Linked to ${r.wallet.slice(0, 4)}...${r.wallet.slice(-4)}.`, [h("button", { class: "btn", onclick: () => void openPanel("account") }, "Account")], 8000, "cheer");
+    toast(`Signed in as ${r.wallet.slice(0, 4)}...${r.wallet.slice(-4)}. Your settings now follow you.`, [h("button", { class: "btn", onclick: () => void openPanel("account") }, "Account")], 8000, "cheer", { title: "Linked", kind: "ok" });
   } catch (e) {
-    toast(e instanceof ApiError && (e.status === 410 || e.status === 400) ? "That link code expired. Ask the dashboard for a new one." : "I could not link this computer. Try again.", undefined, 8000, "sad");
+    toast(e instanceof ApiError && (e.status === 410 || e.status === 400) ? "That link code expired. Ask the dashboard for a new one." : "Try again in a moment.", undefined, 8000, "sad", { title: "Could not link this computer", kind: "warn" });
   }
 }
 
@@ -417,14 +418,14 @@ async function checkForUpdate(): Promise<void> {
   try {
     const up = await checkUpdate();
     if (!up) return;
-    toast(`Tomo Desk ${up.version} is ready.`, [
+    toast("Install it now and I will restart.", [
       h("button", { class: "btn main", onclick: async () => {
         toast("Downloading the update...", undefined, 60_000, "working");
         await up.downloadAndInstall();
         await relaunch();
       } }, "Install"),
       h("button", { class: "btn", onclick: closeBalloon }, "Later"),
-    ], 60_000, "wave");
+    ], 60_000, "wave", { title: `Tomo Desk ${up.version} is ready` });
   } catch {
     /* no update server yet, or offline */
   }
@@ -508,10 +509,14 @@ async function main(): Promise<void> {
   setInterval(() => void refreshAccount().then(syncSettings), 5 * 60_000);
   setTimeout(() => void checkForUpdate(), 20_000);
 
-  // First run: a short hello so people know the right-click menu exists.
-  if (!localStorage.getItem("tomo.hello")) {
-    localStorage.setItem("tomo.hello", "1");
-    setTimeout(() => toast("Hi, I'm Tomo. Click me to ask about a token, or right-click for the menu.", undefined, 12_000, "wave"), 1500);
+  // First run: the panel opens on the Welcome screen. Afterwards Tomo says he is ready.
+  if (!localStorage.getItem("tomo.welcomed")) {
+    setTimeout(() => void openPanel("welcome"), 1200);
+  }
+  if (inTauri()) {
+    await listen("welcome-done", () => {
+      toast("I will tap you when something moves. Click me any time to ask about a token.", undefined, 9000, "cheer", { title: "All set", kind: "ok" });
+    });
   }
 }
 

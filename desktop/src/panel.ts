@@ -3,12 +3,14 @@ import { disable as disableAutostart, enable as enableAutostart, isEnabled as au
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { check as checkUpdate } from "@tauri-apps/plugin-updater";
+import { getCurrentWindow } from "@tauri-apps/api/window";
 import { LIMITS, type Preset, type QuietWindow, type SignalType, type TokenInfo } from "../../shared/src/index";
 import { ApiError, api, reloadTokens, signedIn, storeTokens } from "./api";
 import { APP_VERSION, DASHBOARD_URL } from "./config";
 import { fmtPct, fmtUsd, h } from "./dom";
 import { inTauri } from "./native";
 import { SIGNAL_LABEL } from "./radar";
+import { ANIM, CH, CW, SHEET } from "./sprite";
 import { currentTier, getAccount, loadSettings, paymentsEnabled, saveSettings } from "./store";
 import { refreshAccount, syncSettings } from "./sync";
 
@@ -31,6 +33,8 @@ const pro = () => currentTier() === "pro";
 const proTag = () => h("span", { class: "pill" }, "Pro");
 
 function render(): void {
+  document.body.classList.toggle("welcome", tab === "welcome");
+  if (tab === "welcome") return renderWelcome();
   const nav = h("nav", {}, h("h1", {}, "Tomo ", h("span", {}, "Desk")), ...TABS.map(([id, label]) => h("button", { class: id === tab ? "on" : "", onclick: () => { tab = id; render(); } }, label)));
   main = h("main", {});
   app.replaceChildren(nav, main, saved);
@@ -293,8 +297,100 @@ function renderAbout(): void {
   );
 }
 
+// ---- Welcome (first run) ----------------------------------------------------
+let waveTimer = 0;
+function welcomeSprite(el: HTMLElement): void {
+  el.style.width = `${CW}px`;
+  el.style.height = `${CH}px`;
+  el.style.backgroundImage = `url(${SHEET.url})`;
+  el.style.backgroundSize = `${SHEET.w}px ${SHEET.h}px`;
+  const show = (row: number, i: number) => (el.style.backgroundPosition = `${-i * CW}px ${-row * CH}px`);
+  const wave = ANIM.wave;
+  const play = (i = 0) => {
+    show(wave.row, i);
+    if (i + 1 < wave.n) waveTimer = window.setTimeout(() => play(i + 1), wave.d[i]);
+    else waveTimer = window.setTimeout(() => { show(0, 0); waveTimer = window.setTimeout(() => play(0), 6000); }, wave.d[i]);
+  };
+  clearTimeout(waveTimer);
+  play();
+}
+
+const WELCOME_PICKS: [string, string][] = [["BONK", "Bonk"], ["WIF", "dogwifhat"], ["JUP", "Jupiter"], ["POPCAT", "Popcat"]];
+
+function finishWelcome(next: string, announce: boolean): void {
+  localStorage.setItem("tomo.welcomed", "1");
+  clearTimeout(waveTimer);
+  tab = next;
+  render();
+  if (announce) void emit("welcome-done");
+  if (announce && inTauri()) void getCurrentWindow().hide();
+}
+
+function renderWelcome(): void {
+  const sp = h("div", { class: "wl-sp", role: "img", "aria-label": "Tomo waving hello" });
+  welcomeSprite(sp);
+  const s0 = loadSettings();
+  const lim = LIMITS[currentTier()];
+  const msg = h("p", { class: "msg" }, "");
+  const picked = new Map<string, string>();
+  const chips = WELCOME_PICKS.map(([sym, name]) => {
+    const b = h("button", { class: "chipb", type: "button", title: name }, sym);
+    b.addEventListener("click", async () => {
+      if (picked.has(sym)) {
+        const mint = picked.get(sym)!;
+        picked.delete(sym);
+        b.classList.remove("on");
+        save({ watchlist: loadSettings().watchlist.filter((m) => m !== mint) });
+        return;
+      }
+      b.disabled = true;
+      try {
+        const r = await api.search(sym);
+        if (!r.token) { msg.textContent = `I could not find ${sym} right now.`; return; }
+        const cur = loadSettings();
+        if (cur.watchlist.length >= lim.watchlist) { msg.textContent = `Your list holds ${lim.watchlist} tokens.`; return; }
+        if (!cur.watchlist.includes(r.token.mint)) save({ watchlist: [...cur.watchlist, r.token.mint] });
+        picked.set(sym, r.token.mint);
+        b.classList.add("on");
+        msg.textContent = "";
+      } catch {
+        msg.textContent = "Can't reach the market data. You can add tokens later from the watchlist.";
+      } finally {
+        b.disabled = false;
+      }
+    });
+    return b;
+  });
+  const presets = (["calm", "balanced", "eager"] as Preset[]).map((p) => {
+    const b = h("button", { class: "chipb" + (s0.preset === p ? " on" : ""), type: "button" }, p);
+    b.addEventListener("click", () => {
+      if (!LIMITS[currentTier()].presets.includes(p)) return;
+      save({ preset: p });
+      presets.forEach((x) => x.classList.toggle("on", x === b));
+    });
+    return b;
+  });
+  app.replaceChildren(
+    h("div", { class: "wl" }, h("div", { class: "wl-in" },
+      h("div", { class: "wl-l" }, sp, h("h1", {}, "Hi, I'm ", h("em", {}, "Tomo"), "."),
+        h("p", { class: "lead" }, "I live on your desktop, keep an eye on small Solana tokens and tap you when one moves. A minute of setup and I am ready.")),
+      h("div", { class: "wl-r" },
+        h("div", { class: "step" }, h("h3", {}, "Pick a few tokens to watch"), h("p", {}, "Tap any that you like. You can search for others in the watchlist later."), h("div", { class: "chips" }, ...chips), msg),
+        h("div", { class: "step" }, h("h3", {}, "How chatty should I be?"), h("p", {}, "Calm waits for big moves. Eager taps you sooner. Change it any time."), h("div", { class: "chips" }, ...presets)),
+        h("div", { class: "step" }, h("h3", {}, "Link your account"), h("p", {}, "Optional. Sign in with your wallet to keep your settings on every computer."),
+          h("button", { class: "b ghost", type: "button", onclick: () => finishWelcome("account", false) }, "Link account")),
+        h("div", { class: "go" }, h("button", { class: "b", type: "button", onclick: () => finishWelcome("watchlist", true) }, "Start watching"), h("button", { class: "skip", type: "button", onclick: () => finishWelcome("alerts", true) }, "Skip for now")),
+      ),
+    )),
+    saved,
+  );
+}
+
 // ---- Boot -------------------------------------------------------------------
 async function boot(): Promise<void> {
+  const want = new URLSearchParams(location.search).get("tab");
+  if (want) tab = want;
+  else if (!localStorage.getItem("tomo.welcomed")) tab = "welcome";
   if (inTauri()) {
     await listen<string>("panel-tab", (e) => {
       tab = e.payload || tab;
