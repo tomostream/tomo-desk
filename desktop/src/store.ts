@@ -41,6 +41,8 @@ export function setEntitlement(e: Entitlement): void { localStorage.setItem(ENT,
 export const currentTier = (): Tier => {
   const e = getEntitlement();
   if (e) return e.tier;
+  // Early access: payments are off, so until the server says otherwise everyone has every feature.
+  if (!getAccount()) return "pro";
   const a = getAccount();
   return a && a.proUntil > Date.now() ? "pro" : "free";
 };

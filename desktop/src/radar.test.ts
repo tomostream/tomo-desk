@@ -31,7 +31,10 @@ describe("radar gate", () => {
     expect(pickSignal([thin], s, rt(), noon)).toBeNull();
     expect(pickSignal([thin], { ...s, watchlist: ["m"] }, rt(), noon)?.id).toBe("a");
   });
-  it("filters by alert type", () => expect(pickSignal([sig({ type: "new_pool" })], s, rt(), noon)).toBeNull());
+  it("filters by alert type", () => {
+    expect(pickSignal([sig({ type: "new_pool" })], { ...s, alertTypes: ["volume_spike", "price_move"] }, rt(), noon)).toBeNull();
+    expect(pickSignal([sig({ type: "new_pool" })], s, rt(), noon)?.id).toBe("a");
+  });
   it("ranks watched tokens first", () => {
     const w = new Set(["w"]);
     expect(score(sig({ mint: "w", volumeMultiple: 3 }), w)).toBeGreaterThan(score(sig({ volumeMultiple: 10 }), w));

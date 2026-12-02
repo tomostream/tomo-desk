@@ -3,7 +3,7 @@ import { checkTransfer } from "../src/billing";
 import { extractCandidates, cleanAnswer, fmtUsd } from "../src/chat";
 import { detect, computeMood, flagsFor, volumeMultiple } from "../src/signals";
 import { parsePool } from "../src/gecko";
-import { sanitizeSettings, inQuietHours, DEFAULT_SETTINGS } from "../../shared/src/index";
+import { sanitizeSettings, inQuietHours, DEFAULT_SETTINGS, ALL_SIGNAL_TYPES } from "../../shared/src/index";
 import { pool } from "./helpers";
 
 const mk = (o: Record<string, any> = {}) => {
@@ -91,6 +91,14 @@ describe("settings rules", () => {
     const s = sanitizeSettings({ preset: "eager", alertTypes: ["risk_flag"] }, "pro");
     expect(s.preset).toBe("eager");
     expect(s.alertTypes).toContain("risk_flag");
+  });
+  it("turns every alert type on by default and upgrades the old two-type default", () => {
+    expect(sanitizeSettings(undefined, "pro").alertTypes).toEqual(ALL_SIGNAL_TYPES);
+    expect(sanitizeSettings({ version: 1, alertTypes: ["volume_spike", "price_move"] }, "pro").alertTypes).toEqual(ALL_SIGNAL_TYPES);
+    expect(sanitizeSettings({ alertTypes: ["price_move", "volume_spike"] }, "pro").alertTypes).toEqual(ALL_SIGNAL_TYPES);
+    // a real choice made on version 2 is kept
+    expect(sanitizeSettings({ version: 2, alertTypes: ["volume_spike", "price_move"] }, "pro").alertTypes).toEqual(["volume_spike", "price_move"]);
+    expect(sanitizeSettings({ version: 1, alertTypes: ["risk_flag"] }, "pro").alertTypes).toEqual(["risk_flag"]);
   });
   it("handles garbage", () => expect(sanitizeSettings("nope", "free")).toEqual(sanitizeSettings(DEFAULT_SETTINGS, "free")));
   it("quiet hours wrap past midnight", () => {

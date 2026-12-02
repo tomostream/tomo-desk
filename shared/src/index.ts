@@ -129,15 +129,19 @@ export interface Settings {
   updatedAt: number;
 }
 
+/** Version 2: every alert type is on by default. Version 1 only had volume spikes and price moves on. */
+export const SETTINGS_VERSION = 2;
+const OLD_DEFAULT_TYPES: SignalType[] = ["volume_spike", "price_move"];
+
 export const DEFAULT_SETTINGS: Settings = {
-  version: 1,
+  version: SETTINGS_VERSION,
   preset: "balanced",
   gapMinutes: 20,
   maxPerHour: 3,
   quietWindows: [{ start: "23:00", end: "07:00", days: [0, 1, 2, 3, 4, 5, 6] }],
   muteFullscreen: true,
   watchlist: [],
-  alertTypes: ["volume_spike", "price_move"],
+  alertTypes: [...ALL_SIGNAL_TYPES],
   minLiquidityUsd: 250_000,
   minMarketCapUsd: 0,
   personality: "cheerful",
@@ -175,10 +179,14 @@ export function sanitizeSettings(input: unknown, tier: Tier): Settings {
     }))
     .slice(0, lim.quietWindows);
   const watch = Array.from(new Set((Array.isArray(s.watchlist) ? s.watchlist : []).filter((m) => typeof m === "string" && MINT.test(m)))).slice(0, lim.watchlist);
-  const types = (Array.isArray(s.alertTypes) ? s.alertTypes : d.alertTypes).filter((t) => lim.signalTypes.includes(t));
+  let wanted: SignalType[] = Array.isArray(s.alertTypes) ? s.alertTypes : d.alertTypes;
+  // Settings saved before version 2 that still hold the old two-type default never chose that: turn the rest on.
+  const old = typeof s.version !== "number" || s.version < 2;
+  if (old && wanted.length === 2 && OLD_DEFAULT_TYPES.every((t) => wanted.includes(t))) wanted = [...ALL_SIGNAL_TYPES];
+  const types = wanted.filter((t) => lim.signalTypes.includes(t));
   const qb = (s.quickBuy ?? d.quickBuy) as Settings["quickBuy"];
   return {
-    version: 1,
+    version: SETTINGS_VERSION,
     preset,
     gapMinutes: num(s.gapMinutes, lim.minGapMinutes, 240, d.gapMinutes),
     maxPerHour: num(s.maxPerHour, 1, 4, d.maxPerHour),
