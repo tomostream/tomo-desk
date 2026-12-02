@@ -1,0 +1,27 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tomo-desk-api",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "tomo-desk",
+      "database_id": "d849e77b-c4a8-44f6-bea0-145b73ffdfe7",
+      "migrations_dir": "migrations"
+    }
+  ],
+  "ai": { "binding": "AI" },
+  "triggers": { "crons": ["* * * * *"] },
+  "vars": {
+    "SIWS_DOMAINS": "desk.tomo-ai.fun",
+    "DASHBOARD_URL": "https://desk.tomo-ai.fun",
+    "COINGECKO_PLAN": "pro",
+    "FREE_DELAY_MINUTES": "20",
+    "PAYMENTS_ENABLED": "false",
+    "SOLANA_RPC_URL": "https://api.mainnet-beta.solana.com"
+  }
+}

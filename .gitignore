@@ -1,0 +1,14 @@
+node_modules/
+dist/
+target/
+.wrangler/
+.dev.vars
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.pfx
+*.p12
+src-tauri/gen/
+.DS_Store

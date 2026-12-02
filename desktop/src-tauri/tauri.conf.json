@@ -1,0 +1,95 @@
+{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "Tomo Desk",
+  "version": "0.1.0",
+  "identifier": "fun.tomo-ai.desk",
+  "build": {
+    "beforeDevCommand": "npm run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "npm run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "macOSPrivateApi": true,
+    "withGlobalTauri": false,
+    "windows": [
+      {
+        "label": "tomo",
+        "title": "Tomo",
+        "url": "index.html",
+        "width": 900,
+        "height": 460,
+        "transparent": true,
+        "decorations": false,
+        "alwaysOnTop": true,
+        "skipTaskbar": true,
+        "resizable": false,
+        "shadow": false,
+        "focus": false,
+        "visible": true,
+        "acceptFirstMouse": true
+      },
+      {
+        "label": "panel",
+        "title": "Tomo Desk",
+        "url": "panel.html",
+        "width": 920,
+        "height": 660,
+        "minWidth": 780,
+        "minHeight": 520,
+        "visible": false,
+        "center": true,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost https://tomo-desk-api.gooddevweb3.workers.dev https://desk.tomo-ai.fun; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self'",
+      "devCsp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": [
+      "nsis",
+      "msi",
+      "app",
+      "dmg"
+    ],
+    "createUpdaterArtifacts": true,
+    "category": "Finance",
+    "shortDescription": "A desktop companion that watches Solana markets",
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.icns",
+      "icons/icon.ico"
+    ],
+    "macOS": {
+      "minimumSystemVersion": "11.0"
+    },
+    "windows": {
+      "nsis": {
+        "installMode": "currentUser"
+      }
+    }
+  },
+  "plugins": {
+    "deep-link": {
+      "desktop": {
+        "schemes": [
+          "tomodesk"
+        ]
+      }
+    },
+    "updater": {
+      "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQxODdEQzNBOUE4Q0ZFMzIKUldReS9veWFPdHlIMGZuU0ZEeG1LOWRyNEF0aEJBOVVpbnZuRGN4N2FXcEhROCtxOUJwa1JmTU0K",
+      "endpoints": [
+        "https://github.com/OWNER/tomo-desk/releases/latest/download/latest.json"
+      ],
+      "windows": {
+        "installMode": "passive"
+      }
+    }
+  }
+}

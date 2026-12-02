@@ -1,0 +1,8 @@
+[package]
+name = "tomo-core"
+version = "0.1.0"
+edition = "2021"
+description = "Pure logic for Tomo Desk that needs no windowing libraries, so it can be tested anywhere."
+
+[dependencies]
+serde = { version = "1", features = ["derive"] }

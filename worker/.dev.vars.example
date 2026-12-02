@@ -1,0 +1,11 @@
+# Copy to .dev.vars for local runs. Never commit .dev.vars.
+# CoinGecko API key (Analyst or other paid plan). Keep it in .dev.vars or a Worker secret, never in git.
+# Without a key the Worker falls back to the public GeckoTerminal API (about 30 calls a minute, shared).
+COINGECKO_API_KEY=your-coingecko-key-here
+# Where Pro payments go. Required for /v1/billing/invoice.
+TREASURY_ADDRESS=
+# Extra allowed SIWS domains for local testing, comma separated.
+# SIWS_DOMAINS=desk.tomo-ai.fun,localhost:8788
+
+# Ships off. While false every caller gets every feature (hackathon build). Set true only with a paid CoinGecko plan.
+PAYMENTS_ENABLED=false

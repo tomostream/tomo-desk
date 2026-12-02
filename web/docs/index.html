@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Docs · Tomo Desk</title>
+<meta name="description" content="How to install Tomo Desk, set up alerts, buy from the balloon, pair your account and pay for Pro.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tomo Desk">
+<meta property="og:url" content="https://desk.tomo-ai.fun/docs/">
+<meta property="og:title" content="Docs · Tomo Desk">
+<meta property="og:description" content="How to install Tomo Desk, set up alerts, buy from the balloon, pair your account and pay for Pro.">
+<meta property="og:image" content="https://desk.tomo-ai.fun/img/og.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://desk.tomo-ai.fun/docs/">
+<meta name="theme-color" content="#100e0c">
+<link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/img/tomo-portrait.webp">
+<link rel="preload" href="/fonts/heros-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/fonts/dinish-cn-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/docs.css">
+</head>
+<body class="docs-page">
+<header class="nav solid" id="nav"><div class="nav-in">
+  <a class="brand" href="/" aria-label="Tomo Desk, home"><span class="bar"></span>Tomo<span class="sub">Desk</span></a>
+  <nav class="links" aria-label="Main">
+    <a href="/#about">About</a>
+    <a href="/#how">How it works</a>
+    <a href="/#pricing">Pricing</a>
+    <a href="/#faq">FAQ</a>
+    <a href="/docs/" aria-current="page">Docs</a>
+    <a href="/app/">Dashboard</a>
+    <a href="https://x.com/tomo_stream" class="ext xf" target="_blank" rel="noopener" aria-label="Follow on X">Follow on <svg class="xg" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a href="https://tomo-ai.fun/" class="ext">tomo-ai.fun<svg viewBox="0 0 10 10" width="9" height="9" aria-hidden="true"><path d="M2 8l6-6M3 2h5v5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></a>
+  </nav>
+  <div class="nav-r"><a class="mini" href="/#get">Download</a><button class="burger" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><span></span></button></div>
+</div>
+<nav class="mnav" id="mnav" aria-label="Mobile">
+  <a href="/#about">About</a><a href="/#how">How it works</a><a href="/#pricing">Pricing</a><a href="/#faq">FAQ</a><a href="/docs/">Docs</a><a href="/app/">Dashboard</a><a href="https://x.com/tomo_stream" class="xf" target="_blank" rel="noopener" aria-label="Follow on X">Follow on <svg class="xg" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a href="https://tomo-ai.fun/">tomo-ai.fun</a><a href="/#get">Download</a>
+</nav></header>
+<main class="docs">
+<aside class="side" aria-label="Docs sections"><details id="toc" open><summary><span>On this page</span><b id="tocCur">Install</b></summary><nav id="tocNav"><a href="#install">Install</a><a href="#first-run">First run</a><a href="#moving">Moving and talking to Tomo</a><a href="#alerts">Alerts and signal types</a><a href="#settings">Settings</a><a href="#buying">Buying from the balloon</a><a href="#account">Account and dashboard pairing</a><a href="#free-vs-pro">Free vs Pro</a><a href="#paying">Paying for Pro</a><a href="#safety">Safety and keys</a><a href="#data">Data from Coingecko</a><a href="#troubleshooting">Troubleshooting</a><a href="#changelog">Changelog</a></nav></details></aside>
+<article class="doc">
+<h1>Docs</h1>
+<p class="note"><b>Early access.</b> Every feature is open to everyone right now. Where this page mentions Free and Pro limits, they apply once Pro launches.</p>
+
+<section id="install">
+<h2>Install</h2>
+<p class="note"><b>Status.</b> The installers are not published yet. This page describes the first build, so the download buttons on the home page say coming soon until it is out.</p>
+<h3>Windows</h3>
+<ol>
+<li>Download the installer for Windows 10 or 11, 64-bit. It comes as an <code>.msi</code> or a setup <code>.exe</code>. Either one works.</li>
+<li>Run it and follow the steps. Tomo installs for your user and starts when it finishes.</li>
+<li>Early builds are not code signed yet, so Windows SmartScreen may warn you. Choose <b>More info</b>, then <b>Run anyway</b>.</li>
+</ol>
+<h3>Mac</h3>
+<ol>
+<li>Download the <code>.dmg</code>. One file covers Apple silicon and Intel Macs, on macOS 11 or newer.</li>
+<li>Open it and drag Tomo Desk into Applications.</li>
+<li>Early builds are not notarized yet. The first time, right-click the app, choose <b>Open</b>, then confirm.</li>
+</ol>
+<h3>Updates</h3>
+<p>Tomo checks for a new version when he starts. If there is one he tells you, and one click downloads and installs it. Updates are signed, and Tomo refuses any file that does not match.</p>
+<p>There is no Linux build.</p>
+</section>
+
+<section id="first-run">
+<h2>First run</h2>
+<p>Tomo appears at the bottom of your screen and waves. You do not need an account, a wallet or an email to use him.</p>
+<ul>
+<li>He starts with the <b>Balanced</b> alert preset, an empty watchlist and quiet hours from 11 pm to 7 am.</li>
+<li>With an empty watchlist he still watches the wider Solana market and pops up a balloon when a token clears your filters.</li>
+<li>Your settings are saved on your computer. Nothing leaves it until you link an account.</li>
+<li>Right-click Tomo to open the menu, and add a few tokens to your watchlist to make the alerts yours.</li>
+</ul>
+</section>
+
+<section id="moving">
+<h2>Moving and talking to Tomo</h2>
+<p>Tomo lives in a transparent window that stays on top of your other windows. You can click straight through it everywhere except on Tomo himself, so he never blocks your work. He walks along the bottom of your screen, stands still when you are busy, and naps when you put him to sleep.</p>
+<h3>Click</h3>
+<p>Click Tomo to open the chat bubble. Ask about a token by name, ticker or mint address, for example <i>how is BONK doing?</i> Tomo looks it up on Coingecko and answers with the live numbers: price, the move over the last hour and day, liquidity and any risk flags. The bubble shows how many questions you have left today.</p>
+<p>He answers from the data and nothing else. He does not predict prices and does not tell you what to buy.</p>
+<h3>Right-click menu</h3>
+<table class="tbl"><thead><tr><th>Item</th><th>What it does</th></tr></thead><tbody>
+<tr><td>Mute</td><td>Silences balloons until you turn it off. Tomo still reacts to the market.</td></tr>
+<tr><td>Watchlist</td><td>Opens the control panel on your watchlist.</td></tr>
+<tr><td>Settings</td><td>Opens the control panel with all settings.</td></tr>
+<tr><td>Sleep</td><td>Tomo curls up and stops alerts. Click him to wake him.</td></tr>
+<tr><td>Quit</td><td>Closes Tomo Desk.</td></tr>
+</tbody></table>
+<h3>Moods</h3>
+<p>Tomo reads the mood of the market from the tokens he scans. When most of them are up he looks pleased, when most are down he looks sad, and on a flat day he just stands there. You can switch mood reactions off in Settings.</p>
+</section>
+
+<section id="alerts">
+<h2>Alerts and signal types</h2>
+<p>Tomo scans trending and newly created Solana pools every minute. A token gets a balloon when it passes a signal rule and the quality checks. Each balloon shows the move, the volume against normal, liquidity, a small chart, and a Buy button.</p>
+<table class="tbl"><thead><tr><th>Signal</th><th>Fires when</th><th>Plan</th></tr></thead><tbody>
+<tr><td>Volume spike</td><td>Volume in the last hour is at least 3 times the usual hourly volume (Balanced).</td><td>Free and Pro</td></tr>
+<tr><td>Price move</td><td>Price changed by at least 15 percent in the last hour, with extra volume behind it (Balanced).</td><td>Free and Pro</td></tr>
+<tr><td>New pool</td><td>A pool under 24 hours old gets real trading and some depth.</td><td>Pro</td></tr>
+<tr><td>Liquidity drop</td><td>A pool lost at least 30 percent of its liquidity since the last check.</td><td>Pro</td></tr>
+<tr><td>Risk flag</td><td>A mover looks risky, or one trade dominates the hour.</td><td>Pro</td></tr>
+</tbody></table>
+<h3>Presets</h3>
+<table class="tbl"><thead><tr><th>Preset</th><th>Volume</th><th>Price move in 1 hour</th></tr></thead><tbody>
+<tr><td>Calm</td><td>5 times normal</td><td>25 percent</td></tr>
+<tr><td>Balanced</td><td>3 times normal</td><td>15 percent</td></tr>
+<tr><td>Eager</td><td>2 times normal</td><td>8 percent</td></tr>
+</tbody></table>
+<p>Free accounts use Balanced. Pro can pick any preset.</p>
+<h3>Quality checks</h3>
+<ul>
+<li>Volume spikes and price moves only count on pools older than 24 hours with more than 200 trades in the last hour.</li>
+<li>Liquidity must be at or above your minimum, $250K by default. Tokens on your watchlist skip this check.</li>
+<li>If one single trade makes up more than 30 percent of the hour, the move is not treated as a clean signal.</li>
+<li>The same token alerts at most once every 2 hours.</li>
+</ul>
+<h3>Risk flags</h3>
+<p>Pro balloons carry small flags when something looks off.</p>
+<ul>
+<li><b>Thin pool:</b> less than $100K of liquidity, so a small trade can move the price a lot.</li>
+<li><b>New pool:</b> the pool is under 24 hours old.</li>
+<li><b>One big trade:</b> a single trade is more than 30 percent of the last hour.</li>
+</ul>
+</section>
+
+<section id="settings">
+<h2>Settings</h2>
+<p>Open them from the right-click menu. Everything is saved on your computer, and it syncs with your account once you link one.</p>
+<h3>Frequency</h3>
+<ul>
+<li><b>Preset:</b> Calm, Balanced or Eager, as above.</li>
+<li><b>Gap between balloons:</b> the minimum minutes between two popups. The default is 20. Free accounts can go down to 15 minutes and Pro to 2.</li>
+<li><b>Most per hour:</b> from 1 to 4 balloons, 3 by default.</li>
+</ul>
+<h3>Quiet hours</h3>
+<p>Pick a start time, an end time and the days. Windows that run past midnight work, so 23:00 to 07:00 covers the whole night. Tomo stays silent inside a window. Free accounts get one window and Pro gets four.</p>
+<h3>Watchlist</h3>
+<p>Add a token by name, ticker or mint address. Tomo watches it for the same signals and tells you when it moves, even when its liquidity is under your minimum. Free accounts can watch 5 tokens and Pro up to 50. Pro watchlists refresh more often.</p>
+<h3>Filters</h3>
+<ul>
+<li><b>Minimum liquidity:</b> $250K by default. Free accounts choose from $100K, $250K or $1M. Pro can type any number.</li>
+<li><b>Minimum market cap:</b> off by default. Free accounts choose off, $1M or $10M. Pro can type any number.</li>
+<li><b>Alert types:</b> switch each signal type on or off.</li>
+</ul>
+<h3>Quick buy</h3>
+<p>Your default amount in SOL, a slippage reminder (1 percent by default, 5 percent at most) and a maximum per trade. See the next section for how they are used.</p>
+<h3>Other</h3>
+<p>Mood reactions on or off, and start Tomo when you sign in to your computer.</p>
+</section>
+
+<section id="buying">
+<h2>Buying from the balloon</h2>
+<p>Press <b>Buy</b> in a balloon. Tomo opens a Jupiter swap page for that token in your browser, with SOL as the token you pay with. Tomo only opens the page. The swap happens on Jupiter and in your wallet.</p>
+<ol>
+<li><b>Jupiter shows the deal.</b> You see the route, the amount you get, the price impact and the slippage before anything is signed.</li>
+<li><b>Your wallet asks for approval.</b> Phantom or Solflare shows the transaction. Nothing moves until you approve it there.</li>
+<li><b>You can walk away.</b> Closing the page or rejecting in the wallet cancels the trade.</li>
+</ol>
+<h3>Amount and slippage</h3>
+<p>The Buy button in the balloon shows your default amount. If the amount is higher than your max per trade, Tomo warns you before he opens Jupiter. Tomo opens Jupiter with the token pair. Set the amount and slippage there, using the values from your settings as a guide, because that page is what you sign. Low slippage can make a swap fail on a fast-moving token. High slippage can cost you more than you expect.</p>
+<p>You need Phantom or Solflare installed in the browser Tomo opens, or on your phone. You do not need a wallet to use anything else in the app.</p>
+</section>
+
+<section id="account">
+<h2>Account and dashboard pairing</h2>
+<p>An account is optional. It gives you settings that follow you between computers, and it will carry your plan once Pro launches. Your account is your wallet address, and you sign in by signing a short message. That message cannot send a transaction and cannot move funds.</p>
+<h3>Link from Tomo</h3>
+<ol>
+<li>Open Settings, then Account, then <b>Link account</b>.</li>
+<li>Tomo shows an 8 character code and opens the link page in your browser.</li>
+<li>Sign in with your wallet and approve the code.</li>
+<li>Tomo picks it up on his own and shows you as signed in.</li>
+</ol>
+<h3>Link from the dashboard</h3>
+<p>Signed in on the dashboard, open <b>Devices</b>, choose <b>Make a link code</b>, then <b>Open Tomo Desk</b>. It opens Tomo through a <code>tomodesk://</code> link and pairs that computer. If your browser blocks the link, type the code into Tomo instead.</p>
+<h3>About codes</h3>
+<ul>
+<li>A code works once and expires after 5 minutes.</li>
+<li>Tomo stores your session in your operating system keychain.</li>
+<li>The dashboard lists your paired computers. You can sign any of them out, and it stops working right away.</li>
+</ul>
+<h3>Sync</h3>
+<p>Settings are saved locally first, so Tomo works offline. When you are signed in, he pulls newer settings when he starts and about every 5 minutes, and he pushes your changes as you save them. If two computers change the same setting, the newest change wins. Your plan always applies, so a setting your plan does not include is reset to the nearest allowed value.</p>
+</section>
+
+<section id="free-vs-pro">
+<h2>Free vs Pro</h2>
+<p class="note"><b>Early access.</b> Right now every feature in this table is open to everyone, with fair-use limits on how often Tomo can fetch data for you. Pro is announced and launches later. The table shows how the two plans will differ.</p>
+<div class="tblw"><table class="tbl"><thead><tr><th>Feature</th><th>Free</th><th>Pro</th></tr></thead><tbody>
+<tr><td>Price</td><td>$0</td><td>$7 a month or $60 a year</td></tr>
+<tr><td>Watchlist</td><td>5 tokens</td><td>Up to 50 tokens</td></tr>
+<tr><td>Alert speed</td><td>About 20 minutes behind</td><td>Near real time</td></tr>
+<tr><td>Signals</td><td>Volume spike, price move</td><td>All five, with risk flags</td></tr>
+<tr><td>Presets</td><td>Balanced</td><td>Calm, Balanced, Eager</td></tr>
+<tr><td>Gap between balloons</td><td>15 minutes or more</td><td>2 minutes or more</td></tr>
+<tr><td>Filters</td><td>Preset choices</td><td>Any liquidity and market cap</td></tr>
+<tr><td>Tomo questions</td><td>5 a day</td><td>100 a day</td></tr>
+<tr><td>Quiet hours windows</td><td>1</td><td>4</td></tr>
+<tr><td>Linked wallets</td><td>1</td><td>Up to 5</td></tr>
+<tr><td>Watchlist refresh</td><td>Every 10 minutes</td><td>About every 90 seconds</td></tr>
+<tr><td>Buy through Jupiter</td><td>Yes</td><td>Yes</td></tr>
+<tr><td>Settings sync</td><td>Yes</td><td>Yes</td></tr>
+</tbody></table></div>
+<p>When Pro launches, the delay for Free accounts is applied on Tomo's server, not in the app, so a free account never receives a fresh signal early.</p>
+</section>
+
+<section id="paying">
+<h2>Paying for Pro</h2>
+<p class="note"><b>Status.</b> Pro is not on sale yet, and nothing in Tomo can be bought during early access. The Pro button on the site and in the dashboard is switched off on purpose. This is how it will work when Pro launches.</p>
+<p>You pay in USDC or SOL, from any Solana wallet. There are no cards and no subscriptions that renew by themselves.</p>
+<table class="tbl"><thead><tr><th>Period</th><th>Price</th></tr></thead><tbody>
+<tr><td>1 month</td><td>$7</td></tr>
+<tr><td>3 months</td><td>$19</td></tr>
+<tr><td>12 months</td><td>$60</td></tr>
+</tbody></table>
+<ol>
+<li>On the dashboard choose <b>Upgrade</b>, a period, and USDC or SOL.</li>
+<li>You get an invoice with a Solana Pay link and QR code. A SOL price is fixed for 10 minutes, and a USDC price for 30 minutes.</li>
+<li>Pay it from your wallet. The invoice carries a unique reference so Tomo can find your payment.</li>
+<li>Tomo checks the payment on the Solana network. Once it is confirmed, Pro starts. It usually takes under a minute.</li>
+</ol>
+<ul>
+<li>Time is prepaid. When it runs out your account returns to Free and nothing else is charged.</li>
+<li>Paying again before it ends adds the new period to the end of the current one.</li>
+<li>A payment counts for one invoice only. Send the exact amount or more, in the right token, to the address on the invoice.</li>
+<li>Your settings are kept when Pro ends. Anything above the Free limits is switched off, not deleted.</li>
+</ul>
+</section>
+
+<section id="safety">
+<h2>Safety and keys</h2>
+<ul>
+<li><b>Tomo never holds a private key.</b> He never asks for a seed phrase. Anyone who does is not Tomo.</li>
+<li><b>Every trade is signed in your wallet.</b> Tomo opens Jupiter and your wallet asks you to approve. He cannot move funds.</li>
+<li><b>Signing in is not a transaction.</b> The sign-in message is plain text with a one-time code. It cannot spend anything.</li>
+<li><b>Your session lives in the OS keychain,</b> and you can sign a computer out from the dashboard.</li>
+<li><b>No data keys in the app.</b> The market data key stays on Tomo's server and is never in the installer.</li>
+<li><b>Tomo does not give advice.</b> He points at movement. Small tokens can drop to nothing, and a balloon is not a recommendation.</li>
+<li><b>Check before you sign.</b> Look at the token, the amount, the price impact and the slippage on Jupiter every time.</li>
+</ul>
+</section>
+
+<section id="data">
+<h2>Data from Coingecko</h2>
+<p>The numbers in Tomo come from the <a href="https://www.coingecko.com/en/api?utm_source=tomo-desk&amp;utm_medium=referral" target="_blank" rel="noopener">Coingecko API</a>. Tomo uses its on-chain DEX data for Solana:</p>
+<ul>
+<li>Trending pools and new pools, to find tokens that are moving.</li>
+<li>Pool and token details for price, liquidity, volume, trade counts and market cap.</li>
+<li>Price history, for the small chart in each balloon.</li>
+<li>Recent trades, to spot a single trade that dominates the hour.</li>
+<li>Token search, so you can ask about a token by name.</li>
+</ul>
+<p>Requests go through Tomo's server, which keeps a short cache so many users share one set of calls. That is also where fair-use limits are applied, and where the Free delay will apply once Pro launches. Swap quotes come from Jupiter on the swap page, not from Coingecko.</p>
+<p>When you ask Tomo a question he first fetches the numbers, then phrases an answer from them. If the phrasing service is not available, he gives you the numbers in a plain sentence. Data by <a href="https://www.coingecko.com/en/api?utm_source=tomo-desk&amp;utm_medium=referral" target="_blank" rel="noopener">Coingecko API</a>.</p>
+</section>
+
+<section id="troubleshooting">
+<h2>Troubleshooting</h2>
+<h3>Windows or Mac will not open the installer</h3>
+<p>Early builds are not signed. On Windows choose More info, then Run anyway. On Mac right-click the app, choose Open, then confirm.</p>
+<h3>I see no balloons</h3>
+<ul>
+<li>Check that Tomo is not muted or asleep in the right-click menu.</li>
+<li>Check your quiet hours. The default window covers 11 pm to 7 am.</li>
+<li>Check the gap and the most-per-hour setting. A balloon may be waiting for its turn.</li>
+<li>Your minimum liquidity may be too high for what is moving. Lower it or switch the preset to Eager if your plan allows.</li>
+<li>On a Free account signals arrive about 20 minutes late, so a new alert can take a while.</li>
+</ul>
+<h3>Tomo says the data is busy</h3>
+<p>The market data provider limits how fast it can be asked. Tomo keeps showing the last good numbers and tries again in a minute.</p>
+<h3>Buy does not open anything</h3>
+<p>Tomo opens Jupiter in your default browser. Make sure a default browser is set and that popups from the app are not blocked.</p>
+<h3>My wallet does not show up on Jupiter</h3>
+<p>Install Phantom or Solflare in the browser that opened, then reload the page and connect.</p>
+<h3>The pairing code does not work</h3>
+<p>Codes work once and expire after 5 minutes. Ask Tomo for a new one. If you used the browser link and nothing happened, type the code into Tomo by hand.</p>
+<h3>I used all my questions</h3>
+<p>Free accounts get 5 a day and Pro gets 100. The count resets every day.</p>
+<h3>My settings changed on their own</h3>
+<p>If you are signed in, a newer change from another computer replaced yours. Plan limits can also reset a setting to the nearest allowed value.</p>
+</section>
+
+<section id="changelog">
+<h2>Changelog</h2>
+<div class="rel">
+<h3>0.1.0 <span class="pill">First build, coming soon</span></h3>
+<ul>
+<li>Tomo on your desktop in a transparent, always-on-top window you can click through.</li>
+<li>Radar alerts for volume spikes, price moves, new pools, liquidity drops and risk flags.</li>
+<li>Watchlist, presets, quiet hours and filters.</li>
+<li>Chat bubble with answers from Coingecko data.</li>
+<li>Buy from the balloon through Jupiter, signed in your own wallet.</li>
+<li>Wallet sign-in, computer pairing and settings sync.</li>
+<li>Early access: every feature is open to everyone. Pro is announced for later.</li>
+<li>Windows and Mac installers with automatic updates.</li>
+</ul>
+</div>
+</section>
+
+</article>
+</main>
+<footer class="foot"><div class="foot-in"><span>© 2026 Tomo Desk</span><a class="cg" href="https://www.coingecko.com/en/api?utm_source=tomo-desk&amp;utm_medium=referral" target="_blank" rel="noopener">Data by Coingecko API</a></div></footer>
+<script src="/js/docs.js"></script>
+</body>
+</html>

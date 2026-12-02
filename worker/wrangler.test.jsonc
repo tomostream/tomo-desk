@@ -1,0 +1,16 @@
+{
+  // Used by the test runner only: same as wrangler.jsonc without the remote-only AI binding.
+  "name": "tomo-desk-api-test",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "d1_databases": [{ "binding": "DB", "database_name": "tomo-desk-test", "database_id": "00000000-0000-0000-0000-000000000000" }],
+  "vars": {
+    "SIWS_DOMAINS": "desk.tomo-ai.fun",
+    "DASHBOARD_URL": "https://desk.tomo-ai.fun",
+    "COINGECKO_PLAN": "demo",
+    "FREE_DELAY_MINUTES": "20",
+    "PAYMENTS_ENABLED": "true",
+    "SOLANA_RPC_URL": "https://rpc.test"
+  }
+}

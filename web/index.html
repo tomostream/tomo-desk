@@ -1,0 +1,145 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tomo Desk · a desktop companion for token markets</title>
+<meta name="description" content="Tomo Desk puts a small chibi companion on your desktop. He watches your watchlist, taps you when a token moves, and you approve every trade in your own wallet.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Tomo Desk">
+<meta property="og:url" content="https://desk.tomo-ai.fun/">
+<meta property="og:title" content="Tomo Desk · a desktop companion for token markets">
+<meta property="og:description" content="A small chibi companion who lives on your desktop, watches your watchlist and taps you when a token moves.">
+<meta property="og:image" content="https://desk.tomo-ai.fun/img/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Chibi Tomo standing on a row of washing machines with a market alert balloon above him">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Tomo Desk · a desktop companion for token markets">
+<meta name="twitter:description" content="A small chibi companion who lives on your desktop, watches your watchlist and taps you when a token moves.">
+<meta name="twitter:image" content="https://desk.tomo-ai.fun/img/og.jpg">
+<link rel="canonical" href="https://desk.tomo-ai.fun/">
+<meta name="theme-color" content="#100e0c">
+<link rel="icon" href="img/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="img/tomo-portrait.webp">
+<link rel="preload" href="fonts/heros-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/dinish-cn-900.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="img/hero-bg.webp" as="image" type="image/webp" fetchpriority="high">
+<link rel="stylesheet" href="css/site.css">
+</head>
+<body>
+<header class="nav over" id="nav"><div class="nav-in">
+  <a class="brand" href="#top" aria-label="Tomo Desk, top of page"><span class="bar"></span>Tomo<span class="sub">Desk</span></a>
+  <nav class="links" aria-label="Main">
+    <a href="#about">About</a>
+    <a href="#how">How it works</a>
+    <a href="#pricing">Pricing</a>
+    <a href="#faq">FAQ</a>
+    <a href="docs/">Docs</a>
+    <a href="app/">Dashboard</a>
+    <a href="https://x.com/tomo_stream" class="ext xf" target="_blank" rel="noopener" aria-label="Follow on X">Follow on <svg class="xg" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    <a href="https://tomo-ai.fun/" class="ext">tomo-ai.fun<svg viewBox="0 0 10 10" width="9" height="9" aria-hidden="true"><path d="M2 8l6-6M3 2h5v5" fill="none" stroke="currentColor" stroke-width="1.2"/></svg></a>
+  </nav>
+  <div class="nav-r"><a class="mini" href="#get">Download</a><button class="burger" aria-label="Menu" aria-expanded="false" aria-controls="mnav"><span></span></button></div>
+</div>
+<nav class="mnav" id="mnav" aria-label="Mobile">
+  <a href="#about">About</a><a href="#how">How it works</a><a href="#pricing">Pricing</a><a href="#faq">FAQ</a><a href="docs/">Docs</a><a href="app/">Dashboard</a><a href="https://x.com/tomo_stream" class="xf" target="_blank" rel="noopener" aria-label="Follow on X">Follow on <svg class="xg" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a><a href="https://tomo-ai.fun/">tomo-ai.fun</a><a href="#get">Download</a>
+</nav></header>
+
+<main>
+<section class="hero" id="top" aria-label="Tomo Desk">
+  <div class="hero-bg" aria-hidden="true"><img id="bgImg" src="img/hero-bg.webp" alt="" width="3840" height="3456" decoding="async" fetchpriority="high"></div>
+  <div class="hero-shade" aria-hidden="true"></div>
+  <div class="hero-copy" id="heroCopy">
+    <h1>Tomo Desk: a desktop companion that watches Solana markets for you</h1>
+    <div class="ctas">
+      <a class="btn solid" id="dlWin" data-dl="windows" aria-disabled="true" role="link" tabindex="-1"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="currentColor"><path d="M3 5.4l7.6-1v7H3zM11.6 4.3L21 3v8.4h-9.4zM3 12.6h7.6v7L3 18.6zM11.6 12.6H21V21l-9.4-1.3z"/></svg><span>Windows build coming soon</span></a>
+      <a class="btn" id="dlMac" data-dl="mac" aria-disabled="true" role="link" tabindex="-1"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="currentColor"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span>Mac build coming soon</span></a>
+    </div>
+  </div>
+  <div class="stage" id="stage">
+    <button class="tomo hint" id="tomo" type="button" aria-label="Tomo. Click him to see what he does"><span class="sp" id="tomoSp" role="img" aria-label="Chibi Tomo standing on the washing machines"></span></button>
+    <div class="bal" id="bal" aria-live="polite"><div class="bal-in" id="balIn"></div><i class="tail" id="balTail"></i></div>
+  </div>
+</section>
+
+<section class="about" id="about">
+  <div class="sec-in about-grid">
+    <div class="about-copy">
+      <h2>What is Tomo Desk</h2>
+      <p class="big">Tomo Desk is a small chibi Tomo who lives on your desktop and watches Solana tokens for you. When one starts to move he pops up a balloon, and you can buy right from it. Every trade is signed in your own wallet.</p>
+    </div>
+    <div class="about-vis" id="aboutVis" aria-hidden="true">
+      <div class="bw" id="bw">
+        <div class="bw-bar"><span class="dots"><i class="r"></i><i class="y"></i><i class="g"></i></span><span class="addr"><svg viewBox="0 0 12 14" width="10" height="12" aria-hidden="true"><path d="M3 6V4.2a3 3 0 016 0V6" fill="none" stroke="currentColor" stroke-width="1.4"/><rect x="1.5" y="6" width="9" height="6.5" rx="1.6" fill="currentColor"/></svg>desk.tomo-ai.fun</span><span class="bw-sp"></span></div>
+        <div class="bw-page" id="bwPage">
+          <img class="wall" id="bwWall" src="img/hero-bg-1920.webp" alt="" width="1920" height="1728" loading="lazy" decoding="async">
+          <div class="mini-bal" id="bwBal"><div class="mb-hd"><span class="tok"></span><b>Bonk</b></div><p>Bonk is moving and the pool is deep.</p><svg viewBox="0 0 200 52" width="100%" height="40"><path d="M4 44 L22 40 L40 43 L58 36 L76 38 L94 30 L112 33 L130 22 L148 25 L166 14 L184 8 L196 6" fill="none" stroke="#8FD694" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="196" cy="6" r="3.6" fill="#8FD694"/></svg><div class="mb-btn"><span class="b1">Buy</span><span class="b2">Watch</span></div><a class="cg" tabindex="-1" href="https://www.coingecko.com/en/api?utm_source=tomo-desk&amp;utm_medium=referral" target="_blank" rel="noopener">Data by Coingecko API</a><i class="tail"></i></div>
+          <div class="bw-pet" id="bwPet"><span class="sp" id="bwSp"></span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="how" id="how">
+  <div class="sec-in">
+    <div class="sec-h"><h2>How it works</h2></div>
+    <ol class="steps">
+      <li class="step"><div class="m-top"><i></i><i></i><u></u></div><div class="porthole"><span class="sp" data-anim="wave"></span></div><h3>Download</h3><p>Pick Windows or Mac and install it like any other app.</p></li>
+      <li class="step"><div class="m-top"><i></i><i></i><u></u></div><div class="porthole"><span class="sp" data-anim="idle"></span></div><h3>Open Tomo</h3><p>He appears on your desktop and finds a spot to stand.</p></li>
+      <li class="step"><div class="m-top"><i></i><i></i><u></u></div><div class="porthole"><span class="sp" data-anim="surprised"></span></div><h3>Get alerts</h3><p>When a small token starts to move, he pops up a balloon.</p></li>
+      <li class="step"><div class="m-top"><i></i><i></i><u></u></div><div class="porthole"><span class="sp" data-anim="working"></span></div><h3>Buy from the balloon</h3><p>Press Buy in the balloon, then approve it in your wallet.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="pricing" id="pricing">
+  <div class="sec-in">
+    <div class="sec-h"><h2>Pricing</h2></div>
+    <div class="plans">
+      <article class="plan free" aria-labelledby="pf">
+        <header><h3 id="pf">Free</h3><div class="price"><b>$0</b></div></header>
+        <ul><li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M5.6 10.3l3 3 5.8-6.2" fill="none" stroke="var(--cb)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>5 tokens on your watchlist</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M5.6 10.3l3 3 5.8-6.2" fill="none" stroke="var(--cb)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Alerts about 20 minutes behind</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M5.6 10.3l3 3 5.8-6.2" fill="none" stroke="var(--cb)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Volume spike and price move signals</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M5.6 10.3l3 3 5.8-6.2" fill="none" stroke="var(--cb)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>5 Tomo questions a day</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M5.6 10.3l3 3 5.8-6.2" fill="none" stroke="var(--cb)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Buy through Jupiter, signed in your wallet</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M5.6 10.3l3 3 5.8-6.2" fill="none" stroke="var(--cb)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>One quiet hours window</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M5.6 10.3l3 3 5.8-6.2" fill="none" stroke="var(--cb)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Settings synced with your dashboard</li></ul>
+        <div class="plan-ft"><a class="btn solid" id="dlFree" aria-disabled="true" role="link" tabindex="-1"><span>Download coming soon</span></a><span class="pose idle" role="img" aria-label="Chibi Tomo standing with his hands in his pockets"></span></div>
+      </article>
+      <article class="plan pro" aria-labelledby="pp">
+        <header><h3 id="pp">Pro</h3><div class="price"><b>$7</b><small>A month, USDC or SOL</small><small>Or $60 a year</small></div></header>
+        <ul><li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M5.6 10.3l3 3 5.8-6.2" fill="none" stroke="var(--cb)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Up to 50 tokens on your watchlist</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M5.6 10.3l3 3 5.8-6.2" fill="none" stroke="var(--cb)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Near real time alerts</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M5.6 10.3l3 3 5.8-6.2" fill="none" stroke="var(--cb)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>New pools, liquidity drops and risk flags</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M5.6 10.3l3 3 5.8-6.2" fill="none" stroke="var(--cb)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>100 Tomo questions a day</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M5.6 10.3l3 3 5.8-6.2" fill="none" stroke="var(--cb)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Custom alert rules and filters</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M5.6 10.3l3 3 5.8-6.2" fill="none" stroke="var(--cb)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Link multiple wallets</li><li><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="10" fill="currentColor"/><path d="M5.6 10.3l3 3 5.8-6.2" fill="none" stroke="var(--cb)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Priority data refresh</li></ul>
+        <div class="plan-ft"><button type="button" class="btn solid soon" disabled aria-disabled="true"><span>Pro coming soon</span></button><span class="pose cheer" role="img" aria-label="Chibi Tomo cheering with both arms up"></span></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="faq" id="faq">
+  <div class="sec-in">
+    <div class="sec-h"><h2>Questions</h2></div>
+    <div class="faq-list">
+      <details><summary>Does Tomo hold my keys or funds?</summary><p>No. Phantom or Solflare signs every swap, so your keys never leave your wallet.</p></details>
+      <details><summary>Is everything free right now?</summary><p>Yes. While Tomo Desk is in early access every feature is open to everyone, with fair-use limits on how often you can ask for data. Pro is announced and comes later.</p></details>
+      <details><summary>Where do the numbers come from?</summary><p>Prices, volume, liquidity and charts come from the Coingecko API, and swap quotes come from Jupiter.</p></details>
+      <details><summary>Do I need a wallet to start?</summary><p>No. Tomo watches the market and sends alerts without one. You connect a wallet only when you buy.</p></details>
+      <details><summary>Is this financial advice?</summary><p>No. Tomo points at movement, and small tokens can drop to nothing.</p></details>
+      <details><summary>How do I make him quiet?</summary><p>Right-click Tomo and choose Mute alerts or Sleep, or set quiet hours in Settings.</p></details>
+    </div>
+  </div>
+</section>
+
+<section class="get" id="get">
+  <div class="sec-in get-in">
+    <h2>Get Tomo Desk</h2>
+    <div class="ctas">
+      <a class="btn solid" data-dl="windows" aria-disabled="true" role="link" tabindex="-1"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="currentColor"><path d="M3 5.4l7.6-1v7H3zM11.6 4.3L21 3v8.4h-9.4zM3 12.6h7.6v7L3 18.6zM11.6 12.6H21V21l-9.4-1.3z"/></svg><span>Windows build coming soon</span></a>
+      <a class="btn" data-dl="mac" aria-disabled="true" role="link" tabindex="-1"><svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true" fill="currentColor"><path d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701"/></svg><span>Mac build coming soon</span></a>
+      <a class="btn xbtn xf" href="https://x.com/tomo_stream" target="_blank" rel="noopener" aria-label="Follow on X">Follow on <svg class="xg" viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg></a>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="foot"><div class="foot-in"><span>© 2026 Tomo Desk</span><a class="cg" href="https://www.coingecko.com/en/api?utm_source=tomo-desk&amp;utm_medium=referral" target="_blank" rel="noopener">Data by Coingecko API</a></div></footer>
+<script src="js/config.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
