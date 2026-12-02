@@ -112,3 +112,57 @@ describe("chat helpers", () => {
     expect(fmtUsd(0.00001234)).toBe("$0.0000123");
   });
 });
+
+import { classify, normalizeNews, selectNews, newsId } from "../src/news";
+
+describe("news", () => {
+  const raw = [
+    { title: "  Bonk rallies   on new listing ", url: "https://news.test/a", image: "https://img.test/a.png", author: "Ann", posted_at: "2026-12-02T10:00:00Z", source_name: "The Block", related_coin_ids: ["bonk"] },
+    { title: "Solana network upgrade ships", url: "https://news.test/b", image: "http://insecure.test/b.png", author: "Bo", posted_at: "2026-12-02T11:00:00Z", source_name: "", related_coin_ids: ["solana", "BAD ID"] },
+    { title: "Bitcoin holds 100k as the Fed holds rates", url: "https://news.test/c", image: null, author: null, posted_at: "2026-12-02T09:00:00Z", source_name: "CoinDesk", related_coin_ids: ["bitcoin"] },
+    { title: "Nvidia shares jump on AI demand", url: "https://news.test/e", posted_at: "2026-12-02T08:00:00Z", source_name: "Reuters", related_coin_ids: [] },
+    { title: "Local bakery wins award", url: "https://news.test/f", posted_at: "2026-12-02T07:00:00Z", source_name: "Daily", related_coin_ids: [] },
+    { title: "No link", url: "javascript:alert(1)", posted_at: "2026-12-02T09:00:00Z" },
+    { url: "https://news.test/d" },
+  ];
+  it("cleans items, drops unsafe links and sorts newest first", () => {
+    const n = normalizeNews(raw);
+    expect(n.map((i) => i.url.slice(-1))).toEqual(["b", "a", "c", "e", "f"]);
+    expect(n[1].title).toBe("Bonk rallies on new listing");
+    expect(n[0].image).toBeNull();
+    expect(n[0].source).toBe("Bo");
+    expect(n[0].coinIds).toEqual(["solana"]);
+    expect(n[1].id).toBe(newsId("https://news.test/a"));
+    expect(normalizeNews({ not: "a list" })).toEqual([]);
+  });
+  it("classifies headlines into categories", () => {
+    expect(classify("Solana network upgrade ships", [])).toBe("solana");
+    expect(classify("Bitcoin holds 100k as the Fed holds rates", ["bitcoin"])).toBe("macro");
+    expect(classify("Nvidia shares jump on AI demand", [])).toBe("stocks");
+    expect(classify("OpenAI ships a new model", [])).toBe("tech");
+    expect(classify("Bitcoin ETF sees record inflows", ["bitcoin"])).toBe("market");
+    expect(classify("Local bakery wins award", [])).toBeNull();
+  });
+  it("puts your tokens first, then the categories you turned on", () => {
+    const items = normalizeNews(raw);
+    const map = new Map([["bonk", ["BonkMint"]]]);
+    const all = new Set(["tokens", "solana", "market", "tech", "macro", "stocks"] as const);
+    const sel = selectNews(items, map, { cats: all as any, limit: 10 });
+    expect(sel.map((i) => [i.url.slice(-1), i.category, i.mints.length])).toEqual([["a", "tokens", 1], ["b", "solana", 0], ["c", "macro", 0], ["e", "stocks", 0]]);
+    expect(selectNews(items, map, { cats: new Set(["tokens"]) as any, limit: 10 }).map((i) => i.category)).toEqual(["tokens"]);
+    expect(selectNews(items, map, { cats: new Set(["solana", "macro"]) as any, limit: 10 }).map((i) => i.url.slice(-1))).toEqual(["b", "a", "c"]);
+    expect(selectNews(items, map, { cats: all as any, limit: 2 })).toHaveLength(2);
+    expect(selectNews(items, map, { cats: all as any, since: Date.parse("2026-12-02T10:30:00Z"), limit: 10 }).map((i) => i.category)).toEqual(["solana"]);
+  });
+  it("defaults news on with Stocks off, and clamps the settings", () => {
+    expect(DEFAULT_SETTINGS.news.enabled).toBe(true);
+    expect(DEFAULT_SETTINGS.news.categories.stocks).toBe(false);
+    expect(sanitizeSettings({}, "free").news).toEqual(DEFAULT_SETTINGS.news);
+    const s = sanitizeSettings({ news: { enabled: false, categories: { tech: false, stocks: true, bogus: true }, gapMinutes: 5 } }, "pro").news;
+    expect(s.enabled).toBe(false);
+    expect(s.categories.tech).toBe(false);
+    expect(s.categories.stocks).toBe(true);
+    expect(s.gapMinutes).toBe(30);
+    expect(Object.keys(s.categories)).toHaveLength(6);
+  });
+});

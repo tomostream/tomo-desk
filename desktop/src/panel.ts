@@ -4,7 +4,7 @@ import { openUrl } from "@tauri-apps/plugin-opener";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { check as checkUpdate } from "@tauri-apps/plugin-updater";
 import { getCurrentWindow } from "@tauri-apps/api/window";
-import { LIMITS, type Preset, type QuietWindow, type SignalType, type TokenInfo } from "../../shared/src/index";
+import { LIMITS, NEWS_CATEGORIES, type NewsCategory, type Preset, type QuietWindow, type SignalType, type TokenInfo } from "../../shared/src/index";
 import { ApiError, api, reloadTokens, signedIn, storeTokens } from "./api";
 import { APP_VERSION, DASHBOARD_URL } from "./config";
 import { fmtPct, fmtUsd, h } from "./dom";
@@ -122,6 +122,12 @@ function renderAlerts(): void {
       } });
       return row(SIGNAL_LABEL[t], cb, undefined, !allowed);
     }));
+  const saveNews = (patch: Partial<ReturnType<typeof loadSettings>["news"]>) => save({ news: { ...loadSettings().news, ...patch } });
+  const newsCard = h("div", { class: "card" }, h("h3", {}, "News"),
+    row("News balloons", h("input", { type: "checkbox", checked: s.news.enabled, onchange: (e: Event) => { saveNews({ enabled: (e.target as HTMLInputElement).checked }); renderAlerts(); } }), "Tomo pops up a headline now and then. News about your own tokens comes first."),
+    ...NEWS_CATEGORIES.map((c) => row(c.label, h("input", { type: "checkbox", checked: s.news.categories[c.id], disabled: !s.news.enabled, onchange: (e: Event) => saveNews({ categories: { ...loadSettings().news.categories, [c.id]: (e.target as HTMLInputElement).checked } as Record<NewsCategory, boolean> }) }), c.hint)),
+    row("Minutes between other headlines", h("input", { type: "number", min: 30, max: 240, value: s.news.gapMinutes, disabled: !s.news.enabled, onchange: (e: Event) => { saveNews({ gapMinutes: Number((e.target as HTMLInputElement).value) }); renderAlerts(); } }), "Headlines about your tokens ignore this. At least 30."),
+    h("p", { class: "msg" }, "News from CoinGecko. Data by Coingecko API."));
   const liqOpts = lim.customFilters ? null : [100_000, 250_000, 1_000_000];
   const capOpts = lim.customFilters ? null : [0, 1_000_000, 10_000_000];
   const numOrSelect = (opts: number[] | null, value: number, onSet: (v: number) => void, zeroLabel?: string): HTMLElement =>
@@ -141,6 +147,7 @@ function renderAlerts(): void {
       row("Gap between balloons (minutes)", gap, `Your plan allows ${lim.minGapMinutes} or more.`),
       row("Most balloons per hour", perHour)),
     types,
+    newsCard,
     h("div", { class: "card" }, h("h3", {}, "Filters"),
       row("Minimum liquidity", numOrSelect(liqOpts, s.minLiquidityUsd, (v) => save({ minLiquidityUsd: v })), "Tokens on your watchlist skip this.", !lim.customFilters),
       row("Minimum market cap", numOrSelect(capOpts, s.minMarketCapUsd, (v) => save({ minMarketCapUsd: v })), undefined, !lim.customFilters)),

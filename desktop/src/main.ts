@@ -5,10 +5,11 @@ import { onOpenUrl, getCurrent as getCurrentLinks } from "@tauri-apps/plugin-dee
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { check as checkUpdate } from "@tauri-apps/plugin-updater";
-import { jupiterSwapUrl, LIMITS, type Mood, type Signal, type TokenInfo } from "../../shared/src/index";
+import { jupiterSwapUrl, LIMITS, type Mood, type NewsItem, type Signal, type TokenInfo } from "../../shared/src/index";
 import { ApiError, api, reloadTokens, storeTokens } from "./api";
 import { fmtPct, fmtUsd, h, sparkline } from "./dom";
 import { inTauri } from "./native";
+import { CATEGORY_LABEL, enabledCategories, markNewsShown, pickNews, safeThumb, timeAgo } from "./news";
 import { AMBIENT, describe, FLAG_LABEL, markShown, pickSignal, SIGNAL_LABEL, TIPS, blockedReason } from "./radar";
 import { CH, CW, FEET, FIG, Sprite, type AnimName } from "./sprite";
 import { currentTier, loadRuntime, loadSettings, saveRuntime, saveSettings, setAccount } from "./store";
@@ -367,6 +368,50 @@ async function pollRadar(): Promise<void> {
   }
 }
 
+let newsPool: NewsItem[] = [];
+
+/** Fetch the latest headlines (the Worker caches them for ten minutes). */
+async function pollNews(): Promise<void> {
+  settings = loadSettings();
+  if (!settings.news.enabled) {
+    newsPool = [];
+    return;
+  }
+  try {
+    const r = await api.news({ mints: settings.watchlist, cats: enabledCategories(settings), limit: 20 });
+    newsPool = r.news;
+  } catch {
+    /* offline or busy: keep the last list */
+  }
+}
+
+/** Show at most one headline, only when Tomo is idle and the normal balloon rules allow it. */
+function tryNews(): void {
+  if (mode !== "idle" || balloon || chatEl || menuEl) return;
+  settings = loadSettings();
+  const pick = pickNews(newsPool, settings, rt, new Date(), false);
+  if (!pick) return;
+  markNewsShown(rt, pick);
+  saveRuntime(rt);
+  newsBalloon(pick);
+}
+
+function newsBalloon(n: NewsItem): void {
+  const thumb = safeThumb(n.image);
+  const read = () => {
+    void openUrl(n.url).catch(() => undefined);
+    closeBalloon();
+  };
+  const body = h(
+    "div",
+    { class: "news" },
+    h("div", { class: "bal-hd" }, h("span", { class: "ntag" }, CATEGORY_LABEL[n.category]), h("span", { class: "kind" }, timeAgo(n.postedAt))),
+    h("div", { class: "nrow" }, thumb ? h("img", { class: "nimg", src: thumb, alt: "", referrerPolicy: "no-referrer", loading: "lazy" }) : null, h("p", { class: "nt" }, n.title)),
+    h("div", { class: "acts" }, h("button", { class: "btn main", type: "button", onclick: read }, "Read"), h("button", { class: "btn", type: "button", onclick: closeBalloon }, "Later"), h("span", { class: "src" }, n.source, h("br"), cgCredit())),
+  );
+  showBalloon(body, { ttl: 20_000, anim: n.category === "tokens" ? "point" : "idle", cls: "newsb" });
+}
+
 async function pollMood(): Promise<void> {
   try {
     const m = await api.mood();
@@ -498,6 +543,9 @@ async function main(): Promise<void> {
   await syncSettings();
   settings = loadSettings();
   void pollMood();
+  setTimeout(() => void pollNews(), 25_000);
+  setInterval(() => void pollNews(), 10 * 60_000);
+  setInterval(tryNews, 60_000);
   const radarEvery = () => (currentTier() === "pro" ? 60_000 : 120_000);
   const loop = () => {
     void pollRadar();

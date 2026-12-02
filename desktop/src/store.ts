@@ -73,18 +73,22 @@ export interface RuntimeState {
   lastAmbient: number;
   lastMood: string;
   lastMoodAnim: number;
+  /** News ids already shown, and when the last headline that was not about your tokens appeared. */
+  newsSeen: string[];
+  lastNewsAt: number;
 }
 const RT = "tomo.runtime.v1";
 export function loadRuntime(): RuntimeState {
   try {
     const r = JSON.parse(localStorage.getItem(RT) ?? "{}") as Partial<RuntimeState>;
-    return { muted: !!r.muted, shownAt: r.shownAt ?? [], lastByMint: r.lastByMint ?? {}, seen: r.seen ?? [], lastAmbient: r.lastAmbient ?? 0, lastMood: r.lastMood ?? "flat", lastMoodAnim: r.lastMoodAnim ?? 0 };
+    return { muted: !!r.muted, shownAt: r.shownAt ?? [], lastByMint: r.lastByMint ?? {}, seen: r.seen ?? [], lastAmbient: r.lastAmbient ?? 0, lastMood: r.lastMood ?? "flat", lastMoodAnim: r.lastMoodAnim ?? 0, newsSeen: r.newsSeen ?? [], lastNewsAt: r.lastNewsAt ?? 0 };
   } catch {
-    return { muted: false, shownAt: [], lastByMint: {}, seen: [], lastAmbient: 0, lastMood: "flat", lastMoodAnim: 0 };
+    return { muted: false, shownAt: [], lastByMint: {}, seen: [], lastAmbient: 0, lastMood: "flat", lastMoodAnim: 0, newsSeen: [], lastNewsAt: 0 };
   }
 }
 export function saveRuntime(r: RuntimeState): void {
   r.seen = r.seen.slice(-200);
+  r.newsSeen = r.newsSeen.slice(-200);
   r.shownAt = r.shownAt.filter((t) => Date.now() - t < 3600_000);
   localStorage.setItem(RT, JSON.stringify(r));
 }

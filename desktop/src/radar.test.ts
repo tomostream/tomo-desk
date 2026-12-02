@@ -3,7 +3,7 @@ import { DEFAULT_SETTINGS, type Signal } from "../../shared/src/index";
 import { blockedReason, markShown, pickSignal, score } from "./radar";
 import type { RuntimeState } from "./store";
 
-const rt = (o: Partial<RuntimeState> = {}): RuntimeState => ({ muted: false, shownAt: [], lastByMint: {}, seen: [], lastAmbient: 0, lastMood: "flat", lastMoodAnim: 0, ...o });
+const rt = (o: Partial<RuntimeState> = {}): RuntimeState => ({ muted: false, shownAt: [], lastByMint: {}, seen: [], lastAmbient: 0, lastMood: "flat", lastMoodAnim: 0, newsSeen: [], lastNewsAt: 0, ...o });
 const sig = (o: Partial<Signal> = {}): Signal => ({ id: "a", type: "volume_spike", detectedAt: 0, pool: "p", mint: "m", symbol: "AAA", name: "A", priceUsd: 1, change1hPct: 20, volume1hUsd: 1, volumeMultiple: 5, liquidityUsd: 500_000, marketCapUsd: 1e7, poolAgeHours: 100, trades1h: 300, flags: [], spark: [], dex: null, ...o });
 const noon = new Date("2026-12-02T12:00:00");
 const s = { ...DEFAULT_SETTINGS };

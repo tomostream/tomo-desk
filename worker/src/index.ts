@@ -8,6 +8,7 @@ import { answer, useChat } from "./chat";
 import type { Env } from "./env";
 import { HttpError, paymentsOn } from "./env";
 import { geckoTarget } from "./gecko";
+import { NEWS_CATEGORY_IDS, newsFor } from "./news";
 import { ensureFreshScan, querySignals, runScan } from "./signals";
 import { searchToken, tokenInfo, watchlist } from "./tokens";
 import { isMint } from "./util";
@@ -207,6 +208,17 @@ app.get("/v1/watchlist", async (c) => {
   const a = c.get("auth");
   const mints = csv(c.req.query("mints"), LIMITS[a.tier].watchlist);
   return c.json({ tokens: await watchlist(c.env, mints, a.tier) });
+});
+
+app.get("/v1/news", async (c) => {
+  const a = c.get("auth");
+  const q = c.req.query();
+  const mints = csv(q.mints, LIMITS[a.tier].watchlist).filter(isMint);
+  const cats = q.cats === undefined ? NEWS_CATEGORY_IDS : csv(q.cats, 6).filter((x): x is (typeof NEWS_CATEGORY_IDS)[number] => (NEWS_CATEGORY_IDS as string[]).includes(x));
+  const n = Number(q.limit);
+  const since = Number(q.since);
+  const news = await newsFor(c.env, mints, { cats, since: Number.isFinite(since) && since > 0 ? since : undefined, limit: Math.min(Number.isFinite(n) && n > 0 ? n : 10, 20) });
+  return c.json({ news, now: Date.now(), credit: "Data by Coingecko API" });
 });
 
 app.post("/v1/chat", async (c) => {

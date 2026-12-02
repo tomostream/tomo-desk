@@ -1,4 +1,4 @@
-import type { Settings, Signal, TokenInfo, Tier, PlanId } from "../../shared/src/index";
+import type { NewsItem, Settings, Signal, TokenInfo, Tier, PlanId } from "../../shared/src/index";
 import { API_BASE } from "./config";
 import { secretDelete, secretGet, secretSet } from "./native";
 import { installId } from "./store";
@@ -102,6 +102,13 @@ export const api = {
     const p = new URLSearchParams();
     for (const [k, v] of Object.entries(q)) if (v !== undefined && v !== "") p.set(k, String(v));
     return req<{ signals: Signal[]; tier: Tier; delayMinutes: number }>("GET", "/v1/signals?" + p.toString());
+  },
+  news: (q: { mints?: string[]; cats?: string[]; limit?: number }) => {
+    const p = new URLSearchParams();
+    if (q.mints?.length) p.set("mints", q.mints.join(","));
+    p.set("cats", (q.cats ?? []).join(","));
+    p.set("limit", String(q.limit ?? 20));
+    return req<{ news: NewsItem[]; now: number; credit: string }>("GET", "/v1/news?" + p.toString());
   },
   search: (q: string) => req<{ token: TokenInfo | null }>("GET", "/v1/search?q=" + encodeURIComponent(q)),
   watchlist: (mints: string[]) => req<{ tokens: TokenInfo[] }>("GET", "/v1/watchlist?mints=" + mints.join(",")),

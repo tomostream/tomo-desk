@@ -82,6 +82,32 @@ export interface QuietWindow {
   days: number[]; // 0 = Sunday
 }
 
+export type NewsCategory = "tokens" | "solana" | "market" | "tech" | "macro" | "stocks";
+export const NEWS_CATEGORIES: { id: NewsCategory; label: string; hint: string }[] = [
+  { id: "tokens", label: "Your tokens", hint: "News about tokens on your watchlist. Always first in line." },
+  { id: "solana", label: "Solana", hint: "Solana and its main apps." },
+  { id: "market", label: "Crypto market", hint: "Bitcoin, Ethereum, ETFs and the wider market." },
+  { id: "tech", label: "Tech and AI", hint: "AI, chips and big tech." },
+  { id: "macro", label: "US and macro", hint: "Rates, inflation, tariffs and US policy." },
+  { id: "stocks", label: "Stocks", hint: "Stock market and company earnings." },
+];
+export const DEFAULT_NEWS_CATEGORIES: Record<NewsCategory, boolean> = { tokens: true, solana: true, market: true, tech: true, macro: true, stocks: false };
+
+export interface NewsSettings {
+  enabled: boolean;
+  categories: Record<NewsCategory, boolean>;
+  /** Minimum minutes between two headlines that are not about your tokens. */
+  gapMinutes: number;
+}
+
+export function sanitizeNews(input: unknown): NewsSettings {
+  const n = (input && typeof input === "object" ? input : {}) as Partial<NewsSettings>;
+  const c = (n.categories && typeof n.categories === "object" ? n.categories : {}) as Partial<Record<NewsCategory, unknown>>;
+  const categories = { ...DEFAULT_NEWS_CATEGORIES };
+  for (const k of Object.keys(categories) as NewsCategory[]) if (typeof c[k] === "boolean") categories[k] = c[k] as boolean;
+  return { enabled: n.enabled !== false, categories, gapMinutes: num(n.gapMinutes, 30, 240, 45) };
+}
+
 export interface Settings {
   version: number;
   preset: Preset;
@@ -97,6 +123,7 @@ export interface Settings {
   personality: "cheerful" | "calm" | "dry";
   voice: boolean;
   moodReactions: boolean;
+  news: NewsSettings;
   outfit: string;
   quickBuy: { amountSol: number; presetsSol: number[]; slippageBps: number; maxPerTradeSol: number };
   updatedAt: number;
@@ -116,6 +143,7 @@ export const DEFAULT_SETTINGS: Settings = {
   personality: "cheerful",
   voice: false,
   moodReactions: true,
+  news: { enabled: true, categories: { ...DEFAULT_NEWS_CATEGORIES }, gapMinutes: 45 },
   outfit: "default",
   quickBuy: { amountSol: 0.1, presetsSol: [0.05, 0.1, 0.25], slippageBps: 100, maxPerTradeSol: 1 },
   updatedAt: 0,
@@ -163,6 +191,7 @@ export function sanitizeSettings(input: unknown, tier: Tier): Settings {
     personality: ["cheerful", "calm", "dry"].includes(s.personality as string) ? (s.personality as Settings["personality"]) : d.personality,
     voice: s.voice === true,
     moodReactions: s.moodReactions !== false,
+    news: sanitizeNews(s.news),
     outfit: tier === "pro" && typeof s.outfit === "string" && /^[a-z0-9-]{1,24}$/.test(s.outfit) ? s.outfit : "default",
     quickBuy: {
       amountSol: num(qb.amountSol, 0.001, 100, d.quickBuy.amountSol),
@@ -209,6 +238,21 @@ export interface TokenInfo {
   marketCapUsd: number | null;
   flags: RiskFlag[];
   spark: number[];
+}
+
+/** A news item as served by /v1/news. */
+export interface NewsItem {
+  id: string;
+  title: string;
+  url: string;
+  image: string | null;
+  source: string;
+  author: string | null;
+  postedAt: number; // ms epoch
+  coinIds: string[];
+  /** Watchlist mints this item is about (when the caller sent `mints`). */
+  mints: string[];
+  category: NewsCategory;
 }
 
 export type Mood = "up" | "down" | "flat";

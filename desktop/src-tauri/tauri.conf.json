@@ -43,7 +43,7 @@
       }
     ],
     "security": {
-      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost https://tomo-desk-api.gooddevweb3.workers.dev https://desk.tomo-ai.fun; img-src 'self' data:; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self'",
+      "csp": "default-src 'self'; connect-src 'self' ipc: http://ipc.localhost https://tomo-desk-api.gooddevweb3.workers.dev https://desk.tomo-ai.fun; img-src 'self' data: https://assets.coingecko.com https://*.coingecko.com; style-src 'self' 'unsafe-inline'; font-src 'self' data:; script-src 'self'",
       "devCsp": null
     }
   },

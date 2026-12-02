@@ -380,3 +380,44 @@ describe("payments off (hackathon build)", () => {
     expect(me.json.tier).toBe("free");
   });
 });
+
+describe("news", () => {
+  const BONK = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
+  const env = { COINGECKO_API_KEY: "test-key", COINGECKO_PLAN: "pro" };
+  const list = [
+    { title: "Bonk lists on a new exchange", url: "https://n.test/1", image: "https://i.test/1.png", author: "A", posted_at: "2026-12-02T10:00:00Z", source_name: "The Block", related_coin_ids: ["bonk"] },
+    { title: "Solana ships a big upgrade", url: "https://n.test/2", image: null, author: "B", posted_at: "2026-12-02T11:00:00Z", source_name: "CoinDesk", related_coin_ids: ["solana"] },
+    { title: "Fed signals a rate cut", url: "https://n.test/3", image: null, author: "C", posted_at: "2026-12-02T12:00:00Z", source_name: "Reuters", related_coin_ids: [] },
+    { title: "Nvidia shares jump", url: "https://n.test/4", image: null, author: "D", posted_at: "2026-12-02T12:30:00Z", source_name: "CNBC", related_coin_ids: [] },
+  ];
+  const kinds = (r: any) => r.json.news.map((n: any) => n.category);
+  it("serves watchlist news first, using the pro key, and caches the list", async () => {
+    await E.DB.prepare("DELETE FROM cache").run();
+    const m = mockFetch({ "/news?": () => list, "/coins/solana/contract/": () => ({ id: "bonk" }) });
+    const r = await call(`/v1/news?mints=${BONK}`, { e: env });
+    expect(r.status).toBe(200);
+    expect(r.json.credit).toBe("Data by Coingecko API");
+    expect(kinds(r)).toEqual(["tokens", "stocks", "macro", "solana"]);
+    expect(r.json.news[0]).toMatchObject({ source: "The Block", mints: [BONK], title: "Bonk lists on a new exchange" });
+    const news = m.calls.filter((c) => c.url.includes("/news?"));
+    expect(news.length).toBe(2);
+    expect((news[0].init?.headers as any)["x-cg-pro-api-key"]).toBe("test-key");
+    expect(news[0].url).toContain("pro-api.coingecko.com/api/v3/news");
+    await call(`/v1/news?mints=${BONK}`, { e: env });
+    expect(m.calls.filter((c) => c.url.includes("/news?")).length).toBe(2);
+    expect(m.calls.filter((c) => c.url.includes("/coins/solana/contract/")).length).toBe(1);
+  });
+  it("filters by category and time", async () => {
+    mockFetch({ "/news?": () => list, "/coins/solana/contract/": () => ({ id: "bonk" }) });
+    expect(kinds(await call(`/v1/news?cats=solana,stocks`, { e: env }))).toEqual(["stocks", "solana", "solana"]);
+    expect(kinds(await call(`/v1/news?mints=${BONK}&cats=tokens`, { e: env }))).toEqual(["tokens"]);
+    const t = await call(`/v1/news?cats=solana,macro,stocks&since=${Date.parse("2026-12-02T11:30:00Z")}`, { e: env });
+    expect(kinds(t)).toEqual(["stocks", "macro"]);
+  });
+  it("answers with an empty list when there is no key and nothing cached", async () => {
+    await E.DB.prepare("DELETE FROM cache").run();
+    const r = await call(`/v1/news`, { e: { COINGECKO_API_KEY: "" } });
+    expect(r.status).toBe(200);
+    expect(r.json.news).toEqual([]);
+  });
+});
