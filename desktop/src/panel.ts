@@ -379,7 +379,7 @@ function renderWelcome(): void {
         h("div", { class: "step" }, h("h3", {}, "How chatty should I be?"), h("p", {}, "Calm waits for big moves. Eager taps you sooner. Change it any time."), h("div", { class: "chips" }, ...presets)),
         h("div", { class: "step" }, h("h3", {}, "Link your account"), h("p", {}, "Optional. Sign in with your wallet to keep your settings on every computer."),
           h("button", { class: "b ghost", type: "button", onclick: () => finishWelcome("account", false) }, "Link account")),
-        h("div", { class: "go" }, h("button", { class: "b", type: "button", onclick: () => finishWelcome("watchlist", true) }, "Start watching"), h("button", { class: "skip", type: "button", onclick: () => finishWelcome("alerts", true) }, "Skip for now")),
+        h("div", { class: "go" }, h("button", { class: "b acc", type: "button", onclick: () => finishWelcome("watchlist", true) }, "Start watching"), h("button", { class: "skip", type: "button", onclick: () => finishWelcome("alerts", true) }, "Skip for now")),
       ),
     )),
     saved,

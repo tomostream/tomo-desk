@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Draws the installer art, DMG background and app icon source from the Tomo sprites.
 Needs: pillow, fonttools, brotli.   Run from desktop/:  python3 scripts/make-brand-art.py
-Palette and fonts follow tomo-ai.fun: warm dark, mustard accent, Instrument Serif and Geist."""
+Palette and fonts follow tomo-ai.fun: warm dark #100e0c, mustard accent, Heros, DINish Cn and Plex Mono, square corners."""
 import io, os
 from PIL import Image, ImageDraw, ImageFont
 from fontTools.ttLib import TTFont
@@ -43,11 +43,29 @@ def shadow(base, cx, y, w):
 def trim(im):
     return im.crop(im.getbbox())
 
+def spaced(d, x, y, text, f, fill, track, anchor="l"):
+    """Letter-spaced text, like the uppercase labels on tomo-ai.fun. Returns the end x."""
+    total = sum(d.textlength(c, font=f) + track for c in text) - track
+    if anchor == "m":
+        x -= total / 2
+    for c in text:
+        d.text((x, y), c, font=f, fill=fill, anchor="ls")
+        x += d.textlength(c, font=f) + track
+    return x
+
 def wordmark(d, x, y, size, anchor="la"):
-    f1, f2 = font("instrument-serif", size), font("instrument-serif-italic", size)
-    d.text((x, y), "Tomo", font=f1, fill=TX, anchor=anchor)
-    w = d.textlength("Tomo ", font=f1)
-    d.text((x + w, y), "Desk", font=f2, fill=ACC, anchor=anchor)
+    """3px mustard bar, TOMO in Heros bold with wide tracking, DESK in the accent. y is the cap top."""
+    f = font("heros-700", size)
+    base = y + size
+    track = size * 0.2
+    if anchor == "ma":
+        total = sum(d.textlength(c, font=f) + track for c in "TOMO DESK") - track
+        x = x - total / 2
+    else:
+        d.rectangle((x, y + 1, x + max(3, size // 9), y + size), fill=ACC)
+        x += max(3, size // 9) + size * 0.55
+    x = spaced(d, x, base, "TOMO ", f, TX, track)
+    spaced(d, x, base, "DESK", f, ACC, track)
 
 def save_bmp(im, name):
     im.convert("RGB").save(os.path.join(OUT, name), "BMP")
@@ -58,15 +76,18 @@ def side_panel(w, h):
     """Left art panel: wordmark on top, Tomo waving on the ground, mustard bar."""
     im = Image.new("RGBA", (w, h), BG + (255,))
     d = ImageDraw.Draw(im)
-    d.rectangle((0, 0, 5, h), fill=ACC)
-    wordmark(d, 20, 22, 30)
-    d.text((20, 62), "Your market companion", font=font("geist", 11), fill=TX2)
+    d.rectangle((0, 0, 4, h), fill=ACC)
+    f = font("heros-700", 26)
+    d.rectangle((20, 24, 23, 24 + 62), fill=ACC)
+    spaced(d, 32, 24 + 26, "TOMO", f, TX, 5)
+    spaced(d, 32, 24 + 62, "DESK", f, ACC, 5)
+    spaced(d, 20, 112, "YOUR MARKET COMPANION", font("ibm-plex-mono-500", 8), TX2, 1.0)
     t = fit(wave, int(h * 0.50))
     ground = h - 34
     shadow(im, w // 2 + 4, ground, t.width)
     paste(im, t, (w - t.width) // 2 + 4, ground - t.height + 6)
     d.line((20, ground + 8, w - 20, ground + 8), fill=LINE, width=1)
-    d.text((20, h - 22), "tomo-ai.fun", font=font("geist-mono", 10), fill=TX2)
+    spaced(d, 20, h - 14, "TOMO-AI.FUN", font("ibm-plex-mono-400", 9), TX2, 1.4)
     return im
 
 # NSIS: sidebar 164x314, header 150x57
@@ -74,7 +95,7 @@ save_bmp(side_panel(164, 314), "nsis-sidebar.bmp")
 hd = Image.new("RGBA", (150, 57), BG + (255,))
 d = ImageDraw.Draw(hd)
 d.rectangle((0, 53, 150, 57), fill=ACC)
-wordmark(d, 12, 12, 24)
+wordmark(d, 10, 18, 13)
 t = fit(idle, 47)
 paste(hd, t, 150 - t.width - 8, 4)
 save_bmp(hd, "nsis-header.bmp")
@@ -83,7 +104,7 @@ save_bmp(hd, "nsis-header.bmp")
 bn = Image.new("RGBA", (493, 58), BG + (255,))
 d = ImageDraw.Draw(bn)
 d.rectangle((0, 54, 493, 58), fill=ACC)
-wordmark(d, 20, 12, 28)
+wordmark(d, 20, 16, 22)
 t = fit(idle, 50)
 paste(bn, t, 493 - t.width - 16, 3)
 save_bmp(bn, "wix-banner.bmp")
@@ -97,12 +118,13 @@ def dmg(scale):
     im = Image.new("RGBA", (W, H), BG + (255,))
     d = ImageDraw.Draw(im)
     d.rectangle((0, 0, W, 6 * scale), fill=ACC)
-    wordmark(d, W // 2 - 0, 34 * scale, 38 * scale, anchor="ma")
-    d.text((W // 2, 86 * scale), "Drag Tomo Desk into Applications to install", font=font("geist", 15 * scale), fill=TX2, anchor="ma")
+    wordmark(d, W // 2, 30 * scale, 34 * scale, anchor="ma")
+    spaced(d, W // 2, 100 * scale, "DRAG TOMO DESK INTO APPLICATIONS TO INSTALL", font("ibm-plex-mono-500", 11 * scale), TX2, 1.5 * scale, anchor="m")
     # drop zones behind the two icons (icons sit at 180,225 and 480,225)
     for cx in (180, 480):
         r = 62 * scale
-        d.rounded_rectangle((cx * scale - r, 225 * scale - r, cx * scale + r, 225 * scale + r), radius=26 * scale, fill=CARD, outline=LINE, width=scale)
+        d.rectangle((cx * scale - r, 225 * scale - r, cx * scale + r, 225 * scale + r), fill=CARD, outline=LINE, width=scale)
+        d.rectangle((cx * scale - r, 225 * scale - r, cx * scale - r + 36 * scale, 225 * scale - r + 3 * scale), fill=ACC)
     # arrow
     ax0, ax1, ay = 262 * scale, 398 * scale, 225 * scale
     d.line((ax0, ay, ax1 - 8 * scale, ay), fill=ACC, width=4 * scale)
@@ -110,7 +132,7 @@ def dmg(scale):
     t = fit(cheer, 150 * scale)
     shadow(im, W - 70 * scale, 384 * scale, t.width)
     paste(im, t, W - 70 * scale - t.width // 2, 384 * scale - t.height)
-    d.text((24 * scale, 376 * scale), "Alerts only. You approve every trade in your own wallet.", font=font("geist-mono", 10 * scale), fill=TX2)
+    spaced(d, 24 * scale, 380 * scale, "ALERTS ONLY. YOU APPROVE EVERY TRADE IN YOUR OWN WALLET.", font("ibm-plex-mono-400", 9 * scale), TX2, 1.2 * scale)
     return im
 dmg(1).convert("RGB").save(os.path.join(OUT, "dmg-background.png"))
 dmg(2).convert("RGB").save(os.path.join(OUT, "dmg-background@2x.png"))

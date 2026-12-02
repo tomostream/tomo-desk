@@ -1,10 +1,12 @@
-@font-face{font-family:Geist;src:url(/fonts/geist.woff2) format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Geist Mono";src:url(/fonts/geist-mono.woff2) format("woff2");font-weight:100 900;font-display:swap}
-@font-face{font-family:"Instrument Serif";src:url(/fonts/instrument-serif.woff2) format("woff2");font-display:swap}
-@font-face{font-family:"Instrument Serif";src:url(/fonts/instrument-serif-italic.woff2) format("woff2");font-style:italic;font-display:swap}
-:root{--bal:rgba(26,23,20,.97);--bd:rgba(255,236,204,.16);--tx:#f4eee3;--tx2:#c4bbac;--mus:#E0A82E;--mus2:#efbf55;--ink:#1b1405;--red:#ef7a6c;--green:#62d49a;--serif:"Instrument Serif",Georgia,serif;--mono:"Geist Mono",var(--mono)}
+@font-face{font-family:Heros;src:url(/fonts/heros-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:Heros;src:url(/fonts/heros-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"DINish Cn";src:url(/fonts/dinish-cn-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:"DINish Cn";src:url(/fonts/dinish-cn-900.woff2) format("woff2");font-weight:900;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url(/fonts/ibm-plex-mono-400.woff2) format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Plex Mono";src:url(/fonts/ibm-plex-mono-500.woff2) format("woff2");font-weight:500;font-display:swap}
+:root{--bal:#1a1714;--bd:rgba(255,236,204,.16);--line:rgba(255,236,204,.09);--tx:#f4eee3;--tx2:#c4bbac;--mu:#8a8172;--mus:#E0A82E;--mus2:#efbf55;--ink:#1b1405;--red:#ef7a6c;--green:#62d49a;--sans:Heros,"Helvetica Neue",Helvetica,Arial,sans-serif;--cond:"DINish Cn","Arial Narrow",sans-serif;--mono:"Plex Mono","IBM Plex Mono",ui-monospace,Menlo,monospace}
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{width:100%;height:100%;background:transparent;overflow:hidden;font:400 14px/1.4 Geist,system-ui,sans-serif;color:var(--tx);user-select:none;-webkit-user-select:none}
+html,body{width:100%;height:100%;background:transparent;overflow:hidden;font:400 14px/1.4 var(--sans);color:var(--tx);user-select:none;-webkit-user-select:none}
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #stage{position:fixed;inset:0}
 .sp{display:block;background-repeat:no-repeat;pointer-events:none}
@@ -12,11 +14,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .tomo-hit{position:absolute;left:26%;width:48%;top:13%;height:84%;cursor:pointer}
 .tomo .sp{position:absolute;inset:0}
 
-.bal{position:absolute;width:336px;background:var(--bal);border:1px solid var(--bd);border-radius:20px;padding:14px 16px 13px;box-shadow:0 14px 34px rgba(0,0,0,.5);animation:pop .18s ease-out}
+.bal{position:absolute;width:336px;background:var(--bal);border:1px solid var(--bd);border-radius:0;padding:14px 16px 13px;box-shadow:0 14px 34px rgba(0,0,0,.5);animation:pop .18s ease-out}
 @keyframes pop{from{opacity:0}to{opacity:1}}
 .bal .tail{position:absolute;bottom:-8px;width:16px;height:16px;margin-left:-8px;background:var(--bal);border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);transform:rotate(45deg);border-radius:0 0 4px 0}
 .bal-hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
-.bal-hd .sym{font:400 24px/1 var(--serif);letter-spacing:-.01em}
+.bal-hd .sym{font:900 26px/.95 var(--cond);text-transform:uppercase}
 .bal-hd .kind{font:500 10px/1 var(--mono);text-transform:uppercase;letter-spacing:.12em;color:var(--mus2);margin-left:auto;padding-right:22px}
 .bal .x{position:absolute;right:8px;top:6px;width:24px;height:24px;border-radius:50%;color:var(--tx2);font-size:16px;line-height:1}
 .bal .x:hover{background:rgba(255,236,204,.1);color:var(--tx)}
@@ -24,37 +26,35 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .bal p{font-size:14.5px;line-height:1.45;margin-bottom:6px;color:var(--tx)}
 .mv{display:flex;gap:14px;margin:4px 0 2px}
 .mv div{display:flex;flex-direction:column}
-.mv b{font:700 14px/1.1 Geist,sans-serif}
+.mv b{font:700 14px/1.1 var(--sans)}
 .mv span{font:500 9.5px/1.3 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--tx2)}
 .up{color:var(--green)}.dn{color:var(--red)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 2px}
-.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:999px;border:1px solid rgba(239,122,108,.5);background:rgba(239,122,108,.12);font:500 10px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:#f6a99f}
+.chip{display:inline-flex;align-items:center;gap:5px;padding:4px 9px;border-radius:0;border:1px solid rgba(239,122,108,.5);background:rgba(239,122,108,.12);font:500 10px/1 var(--mono);text-transform:uppercase;letter-spacing:.08em;color:#f6a99f}
 .acts{display:flex;gap:8px;margin-top:10px;align-items:center}
-.btn{white-space:nowrap;flex:none;padding:10px 14px;border-radius:999px;font:500 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.1em;border:1px solid var(--bd);transition:background .15s}
-.btn:hover{background:rgba(255,236,204,.08)}
-.btn.main{background:var(--mus);border-color:var(--mus);color:var(--ink);font-weight:600}
-.btn.main:hover{background:var(--mus2)}
+.btn{white-space:nowrap;flex:none;height:34px;padding:0 13px;display:inline-flex;align-items:center;cursor:pointer;border-radius:0;font:500 11px/1 var(--mono);text-transform:uppercase;letter-spacing:.1em;border:1px solid var(--bd);transition:background .15s}
+.btn:hover{border-color:var(--tx)}
+.btn.main{background:var(--mus);border-color:var(--mus);color:var(--ink);font-weight:500}
+.btn.main:hover{background:var(--mus2);border-color:var(--mus2)}
 .src{margin-left:auto;text-align:right;line-height:1.3!important;font:500 10px/1.3 var(--mono);letter-spacing:.04em;color:var(--tx2);text-decoration:none}.src:hover{text-decoration:underline}
 
-.menu{position:absolute;min-width:190px;background:var(--bal);border:1px solid var(--bd);border-radius:14px;padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.5)}
-.menu button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:9px;font-size:14px}
+.menu{position:absolute;min-width:190px;background:var(--bal);border:1px solid var(--bd);border-radius:0;padding:6px;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.menu button{display:block;width:100%;text-align:left;padding:10px 12px;border-radius:0;font-size:14px}
 .menu button:hover{background:rgba(224,168,46,.16)}
 .menu hr{border:0;border-top:1px solid rgba(255,236,204,.09);margin:5px 4px}
 
-.chat{position:absolute;width:340px;background:var(--bal);border:1px solid var(--bd);border-radius:20px;padding:14px 16px;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.chat{position:absolute;width:340px;background:var(--bal);border:1px solid var(--bd);border-radius:0;padding:14px 16px;box-shadow:0 14px 34px rgba(0,0,0,.5)}
 .chat .tail{position:absolute;bottom:-8px;width:16px;height:16px;margin-left:-8px;background:var(--bal);border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);transform:rotate(45deg);border-radius:0 0 4px 0}
 .chat .ans{min-height:20px;font-size:14.5px;line-height:1.45;margin-bottom:10px;user-select:text;-webkit-user-select:text}
 .chat form{display:flex;gap:8px}
-.chat input{flex:1;min-width:0;background:rgba(255,236,204,.06);border:1px solid var(--bd);border-radius:10px;padding:10px 12px;color:var(--tx);font:inherit;outline:none;user-select:text;-webkit-user-select:text}
+.chat input{flex:1;min-width:0;background:rgba(255,236,204,.06);border:1px solid var(--bd);border-radius:0;padding:10px 12px;color:var(--tx);font:inherit;outline:none;user-select:text;-webkit-user-select:text}
 .chat input:focus{border-color:var(--mus2)}
 .chat .left{margin-top:8px;font:500 9.5px/1 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--tx2)}
-.chat .card{margin:8px 0 10px;padding:10px 12px;border-radius:12px;background:rgba(255,236,204,.05)}
+.chat .card{margin:8px 0 10px;padding:10px 12px;border-radius:0;background:rgba(255,236,204,.05)}
 @media(prefers-reduced-motion:reduce){.bal{animation:none}}
 
-/* toast: an accent bar on the left, serif title when there is one */
-.bal.toast{padding-left:20px}
-.bal.toast::before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:4px;border-radius:0 3px 3px 0;background:var(--mus)}
-.bal.toast.ok::before{background:var(--green)}
-.bal.toast.warn::before{background:var(--red)}
-.bal .ttl{font:400 22px/1.05 var(--serif);letter-spacing:-.01em;margin-bottom:4px;padding-right:20px}
-.bal .ttl em{font-style:italic;color:var(--mus)}
+/* every balloon and toast carries the mustard top bar from the tomo-ai.fun cards */
+.bal::before{content:"";position:absolute;left:-1px;top:-1px;width:44px;height:3px;background:var(--mus)}
+
+.bal.warn::before{background:var(--red)}
+.bal .ttl{font:900 22px/.98 var(--cond);text-transform:uppercase;margin-bottom:4px;padding-right:20px}
