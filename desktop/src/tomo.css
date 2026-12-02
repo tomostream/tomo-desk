@@ -14,7 +14,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .tomo-hit{position:absolute;left:26%;width:48%;top:13%;height:84%;cursor:pointer}
 .tomo .sp{position:absolute;inset:0}
 
-.bal{position:absolute;width:336px;background:var(--bal);border:1px solid var(--bd);border-radius:0;padding:14px 16px 13px;box-shadow:0 14px 34px rgba(0,0,0,.5);animation:pop .18s ease-out}
+.bal{position:absolute;width:336px;background:var(--bal);border:1px solid var(--bd);border-radius:20px;padding:14px 16px 13px;box-shadow:0 14px 34px rgba(0,0,0,.5);animation:pop .18s ease-out}
 @keyframes pop{from{opacity:0}to{opacity:1}}
 .bal .tail{position:absolute;bottom:-8px;width:16px;height:16px;margin-left:-8px;background:var(--bal);border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);transform:rotate(45deg);border-radius:0 0 4px 0}
 .bal-hd{display:flex;align-items:center;gap:8px;margin-bottom:6px}
@@ -43,18 +43,18 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .menu button:hover{background:rgba(224,168,46,.16)}
 .menu hr{border:0;border-top:1px solid rgba(255,236,204,.09);margin:5px 4px}
 
-.chat{position:absolute;width:340px;background:var(--bal);border:1px solid var(--bd);border-radius:0;padding:14px 16px;box-shadow:0 14px 34px rgba(0,0,0,.5)}
+.chat{position:absolute;width:340px;background:var(--bal);border:1px solid var(--bd);border-radius:20px;padding:14px 16px;box-shadow:0 14px 34px rgba(0,0,0,.5)}
 .chat .tail{position:absolute;bottom:-8px;width:16px;height:16px;margin-left:-8px;background:var(--bal);border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);transform:rotate(45deg);border-radius:0 0 4px 0}
 .chat .ans{min-height:20px;font-size:14.5px;line-height:1.45;margin-bottom:10px;user-select:text;-webkit-user-select:text}
 .chat form{display:flex;gap:8px}
-.chat input{flex:1;min-width:0;background:rgba(255,236,204,.06);border:1px solid var(--bd);border-radius:0;padding:10px 12px;color:var(--tx);font:inherit;outline:none;user-select:text;-webkit-user-select:text}
+.chat input{flex:1;min-width:0;background:rgba(255,236,204,.06);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;color:var(--tx);font:inherit;outline:none;user-select:text;-webkit-user-select:text}
 .chat input:focus{border-color:var(--mus2)}
 .chat .left{margin-top:8px;font:500 9.5px/1 var(--mono);text-transform:uppercase;letter-spacing:.1em;color:var(--tx2)}
-.chat .card{margin:8px 0 10px;padding:10px 12px;border-radius:0;background:rgba(255,236,204,.05)}
+.chat .card{margin:8px 0 10px;padding:10px 12px;border-radius:12px;background:rgba(255,236,204,.05)}
 @media(prefers-reduced-motion:reduce){.bal{animation:none}}
 
 /* every balloon and toast carries the mustard top bar from the tomo-ai.fun cards */
-.bal::before{content:"";position:absolute;left:-1px;top:-1px;width:44px;height:3px;background:var(--mus)}
+.bal::before{content:"";position:absolute;left:18px;top:0;width:40px;height:3px;background:var(--mus)}
 
 .bal.warn::before{background:var(--red)}
 .bal .ttl{font:900 22px/.98 var(--cond);text-transform:uppercase;margin-bottom:4px;padding-right:20px}
