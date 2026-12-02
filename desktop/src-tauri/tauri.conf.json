@@ -85,7 +85,7 @@
     "updater": {
       "pubkey": "dW50cnVzdGVkIGNvbW1lbnQ6IG1pbmlzaWduIHB1YmxpYyBrZXk6IEQxODdEQzNBOUE4Q0ZFMzIKUldReS9veWFPdHlIMGZuU0ZEeG1LOWRyNEF0aEJBOVVpbnZuRGN4N2FXcEhROCtxOUJwa1JmTU0K",
       "endpoints": [
-        "https://github.com/OWNER/tomo-desk/releases/latest/download/latest.json"
+        "https://github.com/tomostream/tomo-desk/releases/latest/download/latest.json"
       ],
       "windows": {
         "installMode": "passive"

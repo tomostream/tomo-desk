@@ -63,7 +63,7 @@ Linux builds need the GTK and WebKit packages from the Tauri docs. Windows and m
 `.github/workflows/release.yml` builds a Windows `msi` and `exe` and a universal macOS `dmg` when you push a `v*` tag, and publishes `latest.json` for the updater.
 
 1. Generate an updater key once: `npx tauri signer generate -w ~/tomo-updater.key`. Put the public key in `desktop/src-tauri/tauri.conf.json` and the private key in the `TAURI_SIGNING_PRIVATE_KEY` repository secret.
-2. In `tauri.conf.json` replace `OWNER` in the updater endpoint with the GitHub account that owns the repo.
+2. The updater endpoint in `tauri.conf.json` points at `github.com/tomostream/tomo-desk`. If you fork the repo, change it to your own account.
 3. Optional code signing secrets (Apple and Windows) are listed in the workflow. Without them the installers are unsigned and the OS shows a one-time warning.
 
 `.github/workflows/ci.yml` runs the Worker tests, the desktop type check, tests and build, a Windows and macOS compile check, and a scan that fails on committed secrets.
