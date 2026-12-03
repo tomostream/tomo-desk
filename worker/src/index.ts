@@ -6,6 +6,7 @@ import { createInvoice, refreshInvoice, type Currency } from "./billing";
 import { cacheGet, cacheSweep } from "./cache";
 import { answer, useChat } from "./chat";
 import { loadPack } from "./knowledge";
+import { buildQuote, createConnectSession, createSignSession, executeSession, pageConnect, pageSign, pageState, parseUnits, pollSession, tokenMeta } from "./swap";
 import type { Env } from "./env";
 import { HttpError, paymentsOn } from "./env";
 import { geckoTarget } from "./gecko";
@@ -231,6 +232,49 @@ app.get("/v1/knowledge", async (c) => {
   const pack = await loadPack(c.env);
   return c.json({ version: pack.version, updatedAt: pack.updatedAt, topics: pack.topics });
 });
+
+// In-app Jupiter swaps. The desktop app shows the quote; the user signs in their own wallet
+// on /connect (browser extension or Phantom on a phone). No private keys reach the Worker.
+app.get("/v1/swap/quote", async (c) => {
+  const inputMint = str(c.req.query("inputMint"), 44);
+  const outputMint = str(c.req.query("outputMint"), 44);
+  const amountUi = str(c.req.query("amount"), 24);
+  const taker = str(c.req.query("taker"), 44) || undefined;
+  const slippageBps = Number(c.req.query("slippageBps"));
+  const inn = await tokenMeta(c.env, inputMint);
+  const amount = parseUnits(amountUi, inn.decimals);
+  const { quote } = await buildQuote(c.env, inputMint, outputMint, amount, taker, Number.isFinite(slippageBps) ? slippageBps : undefined);
+  return c.json({ quote });
+});
+app.post("/v1/swap/session", async (c) => {
+  const b = await body(c);
+  const kind = str(b.kind, 12);
+  if (kind === "connect") return c.json(await createConnectSession(c.env));
+  if (kind === "sign") {
+    const inputMint = str(b.inputMint, 44);
+    const amountUi = str(b.amount, 24);
+    const inn = await tokenMeta(c.env, inputMint);
+    const amount = parseUnits(amountUi, inn.decimals);
+    const slip = typeof b.slippageBps === "number" ? b.slippageBps : undefined;
+    return c.json(await createSignSession(c.env, str(b.pubkey, 44), inputMint, str(b.outputMint, 44), amount, slip));
+  }
+  throw new HttpError(400, "bad_kind");
+});
+app.get("/v1/swap/session", async (c) => c.json(await pollSession(c.env, str(c.req.query("id"), 80), str(c.req.query("secret"), 80))));
+app.post("/v1/swap/execute", async (c) => {
+  const b = await body(c);
+  return c.json(await executeSession(c.env, str(b.id, 80), str(b.secret, 80)));
+});
+app.get("/v1/swap/page", async (c) => c.json(await pageState(c.env, str(c.req.query("s"), 80), str(c.req.query("t"), 80))));
+app.post("/v1/swap/page/connect", async (c) => {
+  const b = await body(c);
+  return c.json(await pageConnect(c.env, str(b.s, 80), str(b.t, 80), str(b.pubkey, 44)));
+});
+app.post("/v1/swap/page/sign", async (c) => {
+  const b = await body(c);
+  return c.json(await pageSign(c.env, str(b.s, 80), str(b.t, 80), str(b.signedTransaction, 20000)));
+});
+
 
 app.get("/v1/news", async (c) => {
   const a = c.get("auth");

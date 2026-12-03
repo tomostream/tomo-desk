@@ -294,12 +294,12 @@
     return h("div", null,
       h("h1", null, "Quick buy"),
       h("div", { class: "panel" },
-        h("p", null, "The Buy button on a balloon opens Jupiter with the token ready. You check the route and approve in your own wallet. Tomo never holds a key."),
+        h("p", null, "The Buy button on a balloon quotes a Jupiter route in Tomo. You connect a wallet once, then approve each trade in your browser or by scanning a QR with Phantom on your phone. Tomo never holds a key."),
         h("div", { class: "row3" },
           field("Default amount (SOL)", numInput(q.amountSol, 0.001, 100, 0.01, function (n) { change(function (x) { x.quickBuy.amountSol = n; }, true); }), "Shown on the Buy button."),
-          field("Slippage (%)", numInput(q.slippageBps / 100, 0.1, 5, 0.1, function (n) { change(function (x) { x.quickBuy.slippageBps = Math.round(n * 100); }); }), "Set the same value on Jupiter. That page is what you sign."),
+          field("Slippage (%)", numInput(q.slippageBps / 100, 0.1, 5, 0.1, function (n) { change(function (x) { x.quickBuy.slippageBps = Math.round(n * 100); }); }), "Used on the quote Tomo shows you. You still confirm the exact value in your wallet."),
           field("Maximum per trade (SOL)", numInput(q.maxPerTradeSol, 0.001, 1000, 0.1, function (n) { change(function (x) { x.quickBuy.maxPerTradeSol = n; }, true); }), "Tomo warns you above this.")),
-        q.amountSol > q.maxPerTradeSol ? h("p", { class: "status err" }, "Your default amount is above your maximum. Tomo will warn before opening Jupiter.") : null));
+        q.amountSol > q.maxPerTradeSol ? h("p", { class: "status err" }, "Your default amount is above your maximum. Tomo will warn before building a swap.") : null));
   }
 
   // ---- devices ----

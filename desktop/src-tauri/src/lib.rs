@@ -6,7 +6,7 @@ use tomo_core::{cursor_over, Rect};
 
 const SERVICE: &str = "tomo-desk";
 /// Height of Tomo's strip in logical pixels. Room for his balloon, chat bubble and menu.
-const STRIP_HEIGHT: f64 = 460.0;
+const STRIP_HEIGHT: f64 = 540.0;
 
 #[derive(Default)]
 struct Hits(Mutex<Vec<Rect>>);

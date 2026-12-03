@@ -176,11 +176,11 @@ function renderBuy(): void {
   const set = (patch: Partial<typeof q>) => save({ quickBuy: { ...loadSettings().quickBuy, ...patch } });
   const num = (v: number, min: number, max: number, step: number, on: (n: number) => void) => h("input", { type: "number", min, max, step, value: v, onchange: (e: Event) => on(Number((e.target as HTMLInputElement).value)) });
   main.replaceChildren(
-    ...section("Buying", "Tomo opens Jupiter for you. Your wallet signs every trade, and Tomo never holds a key."),
+    ...section("Buying", "Tomo quotes a swap in the balloon. You connect a wallet once, then approve each trade in your wallet in the browser or by scanning a QR with Phantom on your phone. Tomo never holds a key."),
     h("div", { class: "card" },
       row("Default amount (SOL)", num(q.amountSol, 0.001, 100, 0.01, (n) => set({ amountSol: n })), "Shown on the Buy button."),
-      row("Maximum per trade (SOL)", num(q.maxPerTradeSol, 0.001, 1000, 0.1, (n) => set({ maxPerTradeSol: n })), "Tomo warns you before opening Jupiter if the default is above this."),
-      row("Slippage (%)", num(q.slippageBps / 100, 0.1, 5, 0.1, (n) => set({ slippageBps: Math.round(n * 100) })), "Set the same value on Jupiter. The page there is what you sign.")),
+      row("Maximum per trade (SOL)", num(q.maxPerTradeSol, 0.001, 1000, 0.1, (n) => set({ maxPerTradeSol: n })), "Tomo warns you before building a swap if the default is above this."),
+      row("Slippage (%)", num(q.slippageBps / 100, 0.1, 5, 0.1, (n) => set({ slippageBps: Math.round(n * 100) })), "Used on the quote Tomo shows you. You still confirm the exact value in your wallet.")),
   );
 }
 
@@ -300,7 +300,7 @@ function renderAbout(): void {
       } }, "Check for updates")),
       msg),
     h("div", { class: "card" }, h("h3", {}, "Data and safety"),
-      h("p", {}, "Data by ", h("a", { href: "#", onclick: (e: Event) => { e.preventDefault(); void openUrl("https://www.coingecko.com/en/api?utm_source=tomo-desk&utm_medium=referral"); } }, "Coingecko API"), ". Swaps happen on Jupiter and are signed in your own wallet. Tomo never holds a private key and does not give financial advice.")),
+      h("p", {}, "Data by ", h("a", { href: "#", onclick: (e: Event) => { e.preventDefault(); void openUrl("https://www.coingecko.com/en/api?utm_source=tomo-desk&utm_medium=referral"); } }, "Coingecko API"), ". Swaps are quoted by Jupiter inside Tomo Desk and signed in your own wallet, in the browser or with Phantom on your phone. Tomo never holds a private key and does not give financial advice.")),
   );
 }
 

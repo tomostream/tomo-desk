@@ -5,7 +5,7 @@ import { onOpenUrl, getCurrent as getCurrentLinks } from "@tauri-apps/plugin-dee
 import { openUrl } from "@tauri-apps/plugin-opener";
 import { relaunch } from "@tauri-apps/plugin-process";
 import { check as checkUpdate } from "@tauri-apps/plugin-updater";
-import { jupiterSwapUrl, LIMITS, type Mood, type NewsItem, type Signal, type TokenInfo } from "../../shared/src/index";
+import { LIMITS, type Mood, type NewsItem, type Signal, type TokenInfo } from "../../shared/src/index";
 import { ApiError, api, reloadTokens, storeTokens } from "./api";
 import { fmtPct, fmtUsd, h, sparkline } from "./dom";
 import { inTauri } from "./native";
@@ -15,6 +15,7 @@ import { CH, CW, FEET, FIG, Sprite, type AnimName } from "./sprite";
 import { clampDeskX, isDrag, ratioToX, xToRatio } from "./desk";
 import { currentTier, loadRuntime, loadSettings, saveRuntime, saveSettings, setAccount } from "./store";
 import { pushSoon, refreshAccount, syncSettings } from "./sync";
+import { bindBuy, startBuy, onSwapDeepLink } from "./buy";
 
 const $ = (id: string) => document.getElementById(id) as HTMLElement;
 const layer = $("layer");
@@ -163,7 +164,7 @@ function showBalloon(content: HTMLElement, opts: { ttl: number; anim?: AnimName;
   if (opts.anim === "point") sprite.set("surprised", { once: true, onend: () => sprite.set("point") });
   else if (opts.anim) sprite.set(opts.anim);
   positionOverlays();
-  balloonTimer = window.setTimeout(closeBalloon, opts.ttl);
+  if (opts.ttl > 0) balloonTimer = window.setTimeout(closeBalloon, opts.ttl);
 }
 
 /** On-brand notification: accent bar, optional serif title, and a calm sprite pose. */
@@ -186,19 +187,20 @@ function buyButton(mint: string, symbol: string): HTMLElement {
   return h("button", { class: "btn main", onclick: () => buy(mint, symbol) }, `Buy ${amt} SOL`);
 }
 
-/** Buying never touches a key. Tomo opens Jupiter, and the wallet asks you to approve there. */
-async function buy(mint: string, symbol: string): Promise<void> {
-  const q = settings.quickBuy;
-  if (q.amountSol > q.maxPerTradeSol) {
-    toast(`Your default ${q.amountSol} SOL is above your ${q.maxPerTradeSol} SOL limit. Change it in Settings first.`, [h("button", { class: "btn", onclick: () => openPanel("buy") }, "Settings")], 9000, "think", { title: "Over your limit", kind: "warn" });
+function mountSwap(content: HTMLElement, opts?: { onClose?: () => void }): void {
+  closeChat();
+  if (balloon?.classList.contains("swap")) {
+    const keep = [...balloon.querySelectorAll(":scope > .x, :scope > .tail")];
+    balloon.replaceChildren(content, ...keep);
+    if (opts?.onClose) balloonOnClose = opts.onClose;
+    positionOverlays();
     return;
   }
-  try {
-    await openUrl(jupiterSwapUrl(mint));
-    toast(`Check the route and slippage there, then approve in your wallet.`, undefined, 8000, "point", { title: `Jupiter is open for ${symbol}` });
-  } catch {
-    toast("Copy the token address and swap on Jupiter.", undefined, 8000, "sad", { title: "I could not open your browser", kind: "warn" });
-  }
+  showBalloon(content, { ttl: 0, anim: "point", cls: "swap", onClose: opts?.onClose });
+}
+
+function buy(mint: string, symbol: string): void {
+  void startBuy(mint, symbol);
 }
 
 async function watch(mint: string): Promise<void> {
@@ -628,7 +630,13 @@ function ambient(): void {
 async function handleLink(url: string): Promise<void> {
   try {
     const u = new URL(url);
-    if (u.protocol !== "tomodesk:" || u.hostname !== "link") return;
+    if (u.protocol !== "tomodesk:") return;
+    if (u.hostname === "swap") {
+      const id = u.searchParams.get("s");
+      if (id) onSwapDeepLink(id);
+      return;
+    }
+    if (u.hostname !== "link") return;
     const code = u.searchParams.get("code");
     if (!code) return;
     const r = await api.pairRedeem(code, "Desktop");
@@ -731,6 +739,14 @@ async function main(): Promise<void> {
       /* deep links are not available in a plain browser */
     }
   }
+
+  bindBuy({
+    closeChat,
+    mount: mountSwap,
+    toast,
+    openPanel,
+    settings: () => settings,
+  });
 
   requestAnimationFrame(frame);
 

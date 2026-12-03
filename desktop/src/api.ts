@@ -122,4 +122,13 @@ export const api = {
   revokeDevice: (id: string) => req<{ ok: true }>("DELETE", "/v1/devices/" + id),
   logout: () => req<{ ok: true }>("POST", "/v1/auth/logout"),
   plans: () => req<{ plans: { id: PlanId; usd: number; days: number; label: string }[]; freeDelayMinutes: number }>("GET", "/v1/plans"),
+  swapQuote: (q: { inputMint: string; outputMint: string; amount: string; taker?: string; slippageBps?: number }) => {
+    const p = new URLSearchParams({ inputMint: q.inputMint, outputMint: q.outputMint, amount: q.amount });
+    if (q.taker) p.set("taker", q.taker);
+    if (q.slippageBps) p.set("slippageBps", String(q.slippageBps));
+    return req<{ quote: import("./buy").SwapQuote }>("GET", "/v1/swap/quote?" + p.toString());
+  },
+  swapSession: (body: Record<string, unknown>) => req<import("./buy").SwapSession>("POST", "/v1/swap/session", body),
+  swapPoll: (id: string, secret: string) => req<import("./buy").SwapSession>("GET", "/v1/swap/session?id=" + encodeURIComponent(id) + "&secret=" + encodeURIComponent(secret)),
+  swapExecute: (id: string, secret: string) => req<import("./buy").SwapSession>("POST", "/v1/swap/execute", { id, secret }),
 };

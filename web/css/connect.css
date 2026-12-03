@@ -1,0 +1,12 @@
+.connect-page{padding:48px 20px 80px;max-width:520px}
+.connect-page h1{font:900 34px/1 var(--cond);letter-spacing:.02em;margin:0 0 12px;text-transform:uppercase}
+.connect-page .lead{margin-bottom:22px}
+.connect-card{border:1px solid var(--line2);background:var(--card);padding:22px 22px 20px;margin:0 0 16px}
+.connect-card h2{font:700 13px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--acc);margin:0 0 10px}
+.connect-quote{font:500 16px/1.45 var(--sans);margin:0 0 8px}
+.connect-meta{font:500 12px/1.4 var(--mono);color:var(--tx2);margin:0}
+.connect-actions{display:flex;flex-direction:column;gap:10px;margin-top:18px}
+.connect-actions .btn{width:100%}
+.connect-note{font-size:13px;color:var(--tx2);margin-top:18px}
+.connect-note a{color:var(--acc)}
+.connect-err{color:#ef7a6c;margin-top:12px}

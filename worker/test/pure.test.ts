@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 import { checkTransfer } from "../src/billing";
 import { extractCandidates, cleanAnswer, fmtUsd } from "../src/chat";
 import { matchKnowledge, BUNDLED_PACK, guardCopy } from "../src/knowledge";
+import { formatUnits, parseUnits } from "../src/swap";
 import { detect, computeMood, flagsFor, volumeMultiple } from "../src/signals";
 import { parsePool } from "../src/gecko";
 import { sanitizeSettings, inQuietHours, DEFAULT_SETTINGS, ALL_SIGNAL_TYPES } from "../../shared/src/index";
@@ -205,5 +206,14 @@ describe("news", () => {
     expect(s.categories.stocks).toBe(true);
     expect(s.gapMinutes).toBe(30);
     expect(Object.keys(s.categories)).toHaveLength(6);
+  });
+});
+
+describe("swap amounts", () => {
+  it("converts UI amounts to native units and back", () => {
+    expect(parseUnits("0.1", 9)).toBe("100000000");
+    expect(parseUnits("1", 9)).toBe("1000000000");
+    expect(formatUnits("100000000", 9)).toBe("0.1");
+    expect(formatUnits("336253899512", 5)).toBe("3362538.99512");
   });
 });

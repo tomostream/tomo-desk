@@ -466,3 +466,69 @@ describe("metrics", () => {
     expect((await call("/v1/metrics", { method: "POST", json: { event: "download", platform: "linux" } })).status).toBe(400);
   });
 });
+
+describe("swap sessions", () => {
+  const SOL = "So11111111111111111111111111111111111111112";
+  const BONK = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
+  const TAKER = "BQ72nSv9f3PRyRKCBnHLVrerrv37CYTHm5h3s9VSGQDV";
+  const order = {
+    inAmount: "100000000",
+    outAmount: "336250000000",
+    inUsdValue: 7.1,
+    outUsdValue: 7.05,
+    slippageBps: 100,
+    priceImpact: -0.2,
+    feeBps: 10,
+    router: "metis",
+    requestId: "req-1",
+    routePlan: [{ swapInfo: { label: "Raydium" } }],
+    transaction: "AAAA".repeat(40),
+  };
+  it("quotes a swap and starts a one-time connect session", async () => {
+    mockFetch({
+      "/tokens/v2/search": () => [{ id: BONK, symbol: "BONK", name: "Bonk", decimals: 5 }],
+      "/swap/v2/order": () => ({ ...order, transaction: null }),
+    });
+    const q = await call(`/v1/swap/quote?inputMint=${SOL}&outputMint=${BONK}&amount=0.1`);
+    expect(q.status).toBe(200);
+    expect(q.json.quote.inUi).toBe("0.1");
+    expect(q.json.quote.outSymbol).toBe("BONK");
+    expect(q.json.quote.route).toContain("Raydium");
+    const s = await call("/v1/swap/session", { method: "POST", json: { kind: "connect" } });
+    expect(s.status).toBe(200);
+    expect(s.json.connectUrl).toContain("/connect/");
+    expect(s.json.phantomUrl).toContain("phantom.app/ul/browse/");
+    expect(s.json.secret).toMatch(/^ss_/);
+    const poll = await call(`/v1/swap/session?id=${s.json.id}&secret=${s.json.secret}`);
+    expect(poll.json.status).toBe("open");
+    expect(poll.json.pubkey).toBeNull();
+    const bad = await call(`/v1/swap/session?id=${s.json.id}&secret=ss_nope`);
+    expect(bad.status).toBe(403);
+  });
+  it("connects a wallet once, then signs and reports a failed execute cleanly", async () => {
+    mockFetch({
+      "/tokens/v2/search": () => [{ id: BONK, symbol: "BONK", name: "Bonk", decimals: 5 }],
+      "/swap/v2/order": () => order,
+      "/swap/v2/execute": () => ({ status: "Failed", error: "simulation failed" }),
+    });
+    const c = await call("/v1/swap/session", { method: "POST", json: { kind: "connect" } });
+    const page = c.json.connectUrl.split("?")[1];
+    const params = Object.fromEntries(new URLSearchParams(page));
+    const joined = await call("/v1/swap/page/connect", { method: "POST", json: { s: params.s, t: params.t, pubkey: TAKER } });
+    expect(joined.status).toBe(200);
+    expect(joined.json.pubkey).toBe(TAKER);
+    const poll = await call(`/v1/swap/session?id=${c.json.id}&secret=${c.json.secret}`);
+    expect(poll.json.status).toBe("connected");
+    expect(poll.json.pubkey).toBe(TAKER);
+    const sign = await call("/v1/swap/session", { method: "POST", json: { kind: "sign", pubkey: TAKER, inputMint: SOL, outputMint: BONK, amount: "0.1", slippageBps: 100 } });
+    expect(sign.status).toBe(200);
+    expect(sign.json.quote.outUi).toBeTruthy();
+    const page2 = Object.fromEntries(new URLSearchParams(sign.json.connectUrl.split("?")[1]));
+    const view = await call(`/v1/swap/page?s=${page2.s}&t=${page2.t}`);
+    expect(view.json.transaction).toBeTruthy();
+    const posted = await call("/v1/swap/page/sign", { method: "POST", json: { s: page2.s, t: page2.t, signedTransaction: "B".repeat(80) } });
+    expect(posted.status).toBe(200);
+    const run = await call("/v1/swap/execute", { method: "POST", json: { id: sign.json.id, secret: sign.json.secret } });
+    expect(run.status).toBe(400);
+  });
+});
