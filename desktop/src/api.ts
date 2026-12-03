@@ -112,7 +112,7 @@ export const api = {
   },
   search: (q: string) => req<{ token: TokenInfo | null }>("GET", "/v1/search?q=" + encodeURIComponent(q)),
   watchlist: (mints: string[]) => req<{ tokens: TokenInfo[] }>("GET", "/v1/watchlist?mints=" + mints.join(",")),
-  chat: (text: string, mint?: string) => req<{ answer: string; token: TokenInfo | null; questionsLeft: number }>("POST", "/v1/chat", { text, mint }),
+  chat: (text: string, mint?: string) => req<{ answer: string; token: TokenInfo | null; questionsLeft: number; links?: { label: string; url: string }[] }>("POST", "/v1/chat", { text, mint }),
   getSettings: () => req<{ settings: Settings; updatedAt: number; tier: Tier }>("GET", "/v1/settings"),
   putSettings: (settings: Settings) => req<{ settings: Settings; updatedAt: number; tier: Tier }>("PUT", "/v1/settings", { settings }),
   pairStart: (deviceName: string) => req<{ deviceCode: string; userCode: string; expiresIn: number; verifyUrl: string; interval: number }>("POST", "/v1/pair/start", { deviceName }),

@@ -45,7 +45,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 
 .chat{position:absolute;width:340px;background:var(--bal);border:1px solid var(--bd);border-radius:20px;padding:14px 16px;box-shadow:0 14px 34px rgba(0,0,0,.5)}
 .chat .tail{position:absolute;bottom:-8px;width:16px;height:16px;margin-left:-8px;background:var(--bal);border-right:1px solid var(--bd);border-bottom:1px solid var(--bd);transform:rotate(45deg);border-radius:0 0 4px 0}
-.chat .ans{min-height:20px;font-size:14.5px;line-height:1.45;margin-bottom:10px;user-select:text;-webkit-user-select:text}
+.chat .ans{min-height:20px;font-size:14.5px;line-height:1.45;margin-bottom:10px;padding-right:28px;overflow-wrap:anywhere;user-select:text;-webkit-user-select:text}
 .chat form{display:flex;gap:8px}
 .chat input{flex:1;min-width:0;background:rgba(255,236,204,.06);border:1px solid var(--bd);border-radius:12px;padding:10px 12px;color:var(--tx);font:inherit;outline:none;user-select:text;-webkit-user-select:text}
 .chat input:focus{border-color:var(--mus2)}
@@ -68,3 +68,11 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 .nt{font:700 15px/1.3 var(--sans);color:var(--tx);display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden;margin:0}
 .news .acts .src{margin-left:auto;text-align:right;color:var(--tx2)}
 .news .acts .src a{color:var(--tx2)}
+
+.bal.greet{width:360px}
+.qacts{flex-wrap:wrap;gap:8px}
+.qchip{height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--bd);background:rgba(224,168,46,.12);font:500 10.5px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--mus2);cursor:pointer}
+.qchip:hover{background:rgba(224,168,46,.22);border-color:var(--mus)}
+.klinks{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0 2px}
+.klink{height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--bd);background:transparent;font:500 10.5px/1 var(--mono);letter-spacing:.06em;color:var(--tx2);cursor:pointer}
+.klink:hover{color:var(--tx);border-color:var(--tx)}

@@ -5,6 +5,7 @@ import { ACCESS_TTL_MS, authenticate, issueNonce, issueTokens, createDevice, pai
 import { createInvoice, refreshInvoice, type Currency } from "./billing";
 import { cacheGet, cacheSweep } from "./cache";
 import { answer, useChat } from "./chat";
+import { loadPack } from "./knowledge";
 import type { Env } from "./env";
 import { HttpError, paymentsOn } from "./env";
 import { geckoTarget } from "./gecko";
@@ -66,6 +67,22 @@ app.get("/v1/health", async (c) => {
   const last = await cacheGet<{ at: number; scanned: number }>(c.env, "scan:last", true).catch(() => null);
   const lastError = await cacheGet<{ status: number; path: string; at: number }>(c.env, "gecko:err", true).catch(() => null);
   return c.json({ ok: true, dataSource: t.source, lastUpstreamError: lastError, billing: paymentsOn(c.env) && !!c.env.TREASURY_ADDRESS, paymentsEnabled: paymentsOn(c.env), ai: !!c.env.AI, lastScan: last?.at ?? null, now: Date.now() });
+});
+
+// Cookie-free page-view and download counters. Used for installer clicks; page views also go to Cloudflare Web Analytics.
+app.post("/v1/metrics", async (c) => {
+  const b = await body(c);
+  const event = str(b.event, 32);
+  if (event !== "pageview" && event !== "download") throw new HttpError(400, "bad_event");
+  const key = event === "download" ? str(b.platform, 16) : (str(b.path, 120) || "/");
+  if (event === "download" && key !== "windows" && key !== "mac") throw new HttpError(400, "bad_platform");
+  await c.env.DB.prepare("CREATE TABLE IF NOT EXISTS metrics (event TEXT NOT NULL, key TEXT NOT NULL, n INTEGER NOT NULL DEFAULT 0, PRIMARY KEY (event, key))").run();
+  await c.env.DB.prepare("INSERT INTO metrics(event, key, n) VALUES(?1, ?2, 1) ON CONFLICT(event, key) DO UPDATE SET n = n + 1").bind(event, key).run();
+  return c.json({ ok: true });
+});
+app.get("/v1/metrics", async (c) => {
+  const rows = await c.env.DB.prepare("SELECT event, key, n FROM metrics ORDER BY event, key").all();
+  return c.json({ metrics: rows.results ?? [] });
 });
 
 app.get("/v1/plans", (c) =>
@@ -208,6 +225,11 @@ app.get("/v1/watchlist", async (c) => {
   const a = c.get("auth");
   const mints = csv(c.req.query("mints"), LIMITS[a.tier].watchlist);
   return c.json({ tokens: await watchlist(c.env, mints, a.tier) });
+});
+
+app.get("/v1/knowledge", async (c) => {
+  const pack = await loadPack(c.env);
+  return c.json({ version: pack.version, updatedAt: pack.updatedAt, topics: pack.topics });
 });
 
 app.get("/v1/news", async (c) => {

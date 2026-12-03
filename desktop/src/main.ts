@@ -9,7 +9,7 @@ import { jupiterSwapUrl, LIMITS, type Mood, type NewsItem, type Signal, type Tok
 import { ApiError, api, reloadTokens, storeTokens } from "./api";
 import { fmtPct, fmtUsd, h, sparkline } from "./dom";
 import { inTauri } from "./native";
-import { CATEGORY_LABEL, enabledCategories, markNewsShown, pickNews, safeThumb, timeAgo } from "./news";
+import { CATEGORY_LABEL, enabledCategories, markNewsShown, pickNews, pickNewsOnDemand, safeThumb, timeAgo } from "./news";
 import { AMBIENT, describe, FLAG_LABEL, markShown, pickSignal, SIGNAL_LABEL, TIPS, blockedReason } from "./radar";
 import { CH, CW, FEET, FIG, Sprite, type AnimName } from "./sprite";
 import { currentTier, loadRuntime, loadSettings, saveRuntime, saveSettings, setAccount } from "./store";
@@ -291,14 +291,31 @@ function closeChat(): void {
   if (mode !== "asleep") sprite.set("idle");
   hitDirty = true;
 }
-function openChat(): void {
+function linkRow(links: { label: string; url: string }[]): HTMLElement | null {
+  if (!links.length) return null;
+  return h(
+    "div",
+    { class: "klinks" },
+    ...links.map((l) =>
+      h("button", {
+        class: "klink",
+        type: "button",
+        onclick: () => {
+          void openUrl(l.url).catch(() => undefined);
+        },
+      }, l.label),
+    ),
+  );
+}
+
+function openChat(opts: { hint?: string; placeholder?: string } = {}): void {
   if (chatEl) return closeChat();
   closeBalloon();
   closeMenu();
   if (mode === "walk") setIdle();
-  const ans = h("div", { class: "ans" }, "Ask me about any token. Try a name like BONK.");
+  const ans = h("div", { class: "ans" }, opts.hint ?? "Ask me about a coin, or about $TOMO, Tomo TV, Voice, or the rest of my site.");
   const left = h("div", { class: "left" }, `${LIMITS[currentTier()].chatPerDay} questions a day`);
-  const input = h("input", { type: "text", placeholder: "How is BONK doing?", maxLength: 200, "aria-label": "Ask Tomo" });
+  const input = h("input", { type: "text", placeholder: opts.placeholder ?? "Ask me anything", maxLength: 200, "aria-label": "Ask Tomo" });
   const cardSlot = h("div", {});
   const form = h(
     "form",
@@ -315,7 +332,11 @@ function openChat(): void {
           const r = await api.chat(text);
           ans.textContent = r.answer;
           left.textContent = `${r.questionsLeft} question${r.questionsLeft === 1 ? "" : "s"} left today`;
-          if (r.token) cardSlot.replaceChildren(tokenCard(r.token));
+          const bits: HTMLElement[] = [];
+          if (r.token) bits.push(tokenCard(r.token));
+          const links = linkRow(r.links ?? []);
+          if (links) bits.push(links);
+          if (bits.length) cardSlot.replaceChildren(...bits);
           sprite.set(r.token && r.token.change1hPct > 3 ? "cheer" : "point");
         } catch (err) {
           const e2 = err as ApiError;
@@ -337,6 +358,62 @@ function openChat(): void {
   positionOverlays();
   if (inTauri()) void getCurrentWindow().setFocus();
   setTimeout(() => input.focus(), 50);
+}
+
+const GREETS: { hi: string; line: string }[] = [
+  { hi: "Hi, I'm Tomo!", line: "I watch the coins on your list, and I can look up a ticker or talk about the things I built." },
+  { hi: "Hey, I'm Tomo.", line: "Ask me about a coin, or about $TOMO, Tomo TV, Voice, or the Awakening game." },
+  { hi: "Hi, I'm Tomo.", line: "I live on your desktop and keep an eye on the market. I can also walk you through my site if you want." },
+  { hi: "Hello. I'm Tomo.", line: "Tap a chip if you want to ask me something, check a coin, or hear a headline." },
+];
+let greetI = 0;
+
+function showGreeting(): void {
+  if (chatEl) return;
+  const g = GREETS[greetI % GREETS.length];
+  greetI++;
+  const chip = (label: string, fn: () => void) => h("button", { class: "qchip", type: "button", onclick: fn }, label);
+  const body = h(
+    "div",
+    {},
+    h("div", { class: "ttl" }, g.hi),
+    h("p", {}, g.line),
+    h(
+      "div",
+      { class: "acts qacts" },
+      chip("Ask me anything", () => openChat()),
+      chip("Check a coin", () => openChat({ hint: "Name a ticker and I will look it up.", placeholder: "How is BONK doing?" })),
+      chip("News", () => { void showNewsOnDemand(); }),
+    ),
+  );
+  showBalloon(body, { ttl: 90_000, cls: "greet" });
+  sprite.set("wave", { once: true, onend: () => sprite.set("idle") });
+}
+
+async function showNewsOnDemand(): Promise<void> {
+  closeBalloon();
+  settings = loadSettings();
+  if (!settings.news.enabled) {
+    toast("News balloons are off. You can turn them on in Settings.", [h("button", { class: "btn", onclick: () => openPanel("alerts") }, "Settings")], 7000, "think");
+    return;
+  }
+  if (!newsPool.length) await pollNews();
+  const pick = pickNewsOnDemand(newsPool, settings, new Date());
+  if (!pick) {
+    toast("I don't have a headline handy. Try again in a bit.", undefined, 6000, "think");
+    return;
+  }
+  markNewsShown(rt, pick);
+  saveRuntime(rt);
+  newsBalloon(pick);
+}
+
+function onTomoClick(): void {
+  if (mode === "asleep") return wake();
+  closeMenu();
+  if (chatEl) return closeChat();
+  if (balloon?.classList.contains("greet")) return openChat();
+  showGreeting();
 }
 function tokenCard(t: TokenInfo): HTMLElement {
   return h(
@@ -485,11 +562,7 @@ async function main(): Promise<void> {
   place();
   sprite.set("wave", { once: true, onend: () => sprite.set("idle") });
 
-  hitEl.addEventListener("click", () => {
-    if (mode === "asleep") return wake();
-    closeMenu();
-    openChat();
-  });
+  hitEl.addEventListener("click", onTomoClick);
   hitEl.addEventListener("contextmenu", (e) => {
     e.preventDefault();
     openMenu(e.clientX, e.clientY);

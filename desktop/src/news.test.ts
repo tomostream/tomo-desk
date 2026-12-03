@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { DEFAULT_SETTINGS, type NewsItem } from "../../shared/src/index";
-import { markNewsShown, pickNews, safeThumb, timeAgo } from "./news";
+import { markNewsShown, pickNews, pickNewsOnDemand, safeThumb, timeAgo } from "./news";
 import type { RuntimeState } from "./store";
 
 const noon = new Date("2026-12-02T12:00:00");
@@ -65,5 +65,10 @@ describe("news helpers", () => {
     expect(safeThumb("https://evil.test/a.png")).toBeNull();
     expect(safeThumb("http://assets.coingecko.com/a.png")).toBeNull();
     expect(safeThumb(null)).toBeNull();
+  });
+  it("on demand skips the gap so a click can show a headline", () => {
+    const r = { ...rt(), lastNewsAt: noon.getTime() };
+    expect(pickNews([item({ category: "solana" })], s, r, noon)).toBeNull();
+    expect(pickNewsOnDemand([item({ category: "solana" })], s, noon)?.id).toBe("n1");
   });
 });

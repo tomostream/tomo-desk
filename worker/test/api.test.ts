@@ -262,6 +262,28 @@ describe("chat", () => {
     expect(sixth.status).toBe(429);
     expect(sixth.json.error).toBe("chat_limit");
   });
+  it("answers Tomo knowledge without a token lookup", async () => {
+    const r = await call("/v1/chat", { method: "POST", json: { text: "what is $TOMO" }, install: "install-know-1" });
+    expect(r.status).toBe(200);
+    expect(r.json.token).toBeNull();
+    expect(r.json.answer).toContain("EMQGeopasoZZUqiPDErvSL1QqvGr5WfZ1hbcvmAf8C3Y");
+    expect(r.json.answer).toMatch(/Not financial advice/i);
+    expect(r.json.links.some((l: any) => l.url.includes("tomo-ai.fun/token"))).toBe(true);
+  });
+  it("answers Awakening and a CA question", async () => {
+    const a = await call("/v1/chat", { method: "POST", json: { text: "what is Awakening" }, install: "install-know-2" });
+    expect(a.status).toBe(200);
+    expect(a.json.answer).toMatch(/Awakening/i);
+    expect(a.json.links.some((l: any) => l.url.includes("awakening.tomo-ai.fun"))).toBe(true);
+    const c = await call("/v1/chat", { method: "POST", json: { text: "CA?" }, install: "install-know-2" });
+    expect(c.json.answer).toContain("EMQGeopasoZZUqiPDErvSL1QqvGr5WfZ1hbcvmAf8C3Y");
+  });
+  it("serves the knowledge pack", async () => {
+    const r = await call("/v1/knowledge");
+    expect(r.status).toBe(200);
+    expect(r.json.topics.map((t: any) => t.id)).toContain("token");
+    expect(r.json.topics.map((t: any) => t.id)).toContain("awakening");
+  });
 });
 
 describe("billing", () => {
@@ -419,5 +441,28 @@ describe("news", () => {
     const r = await call(`/v1/news`, { e: { COINGECKO_API_KEY: "" } });
     expect(r.status).toBe(200);
     expect(r.json.news).toEqual([]);
+  });
+});
+
+describe("metrics", () => {
+  it("counts page views and download clicks without cookies", async () => {
+    await E.DB.prepare("DELETE FROM metrics").run();
+    expect((await call("/v1/metrics", { method: "POST", json: { event: "pageview", path: "/" } })).json).toEqual({ ok: true });
+    expect((await call("/v1/metrics", { method: "POST", json: { event: "pageview", path: "/docs/" } })).status).toBe(200);
+    expect((await call("/v1/metrics", { method: "POST", json: { event: "download", platform: "windows" } })).status).toBe(200);
+    expect((await call("/v1/metrics", { method: "POST", json: { event: "download", platform: "windows" } })).status).toBe(200);
+    expect((await call("/v1/metrics", { method: "POST", json: { event: "download", platform: "mac" } })).status).toBe(200);
+    const r = await call("/v1/metrics");
+    expect(r.status).toBe(200);
+    expect(r.json.metrics).toEqual([
+      { event: "download", key: "mac", n: 1 },
+      { event: "download", key: "windows", n: 2 },
+      { event: "pageview", key: "/", n: 1 },
+      { event: "pageview", key: "/docs/", n: 1 },
+    ]);
+  });
+  it("rejects unknown events and platforms", async () => {
+    expect((await call("/v1/metrics", { method: "POST", json: { event: "track" } })).status).toBe(400);
+    expect((await call("/v1/metrics", { method: "POST", json: { event: "download", platform: "linux" } })).status).toBe(400);
   });
 });

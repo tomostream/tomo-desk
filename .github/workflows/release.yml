@@ -9,7 +9,26 @@ permissions:
   contents: write
 
 jobs:
+  # One draft up front so the Windows and macOS jobs upload to the same release
+  # instead of each creating their own.
+  draft:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ensure one draft release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          TAG="${{ github.ref_name }}"
+          REPO="${{ github.repository }}"
+          if gh release view "$TAG" --repo "$REPO" >/dev/null 2>&1; then
+            echo "Release $TAG already exists"
+          else
+            gh release create "$TAG" --draft --title "Tomo Desk $TAG" --notes "Download the installer for your system below. Unsigned builds may show a one-time system warning." --repo "$REPO"
+          fi
+
   build:
+    needs: draft
     strategy:
       fail-fast: false
       matrix:
@@ -48,3 +67,74 @@ jobs:
           prerelease: false
           includeUpdaterJson: true
           args: ${{ matrix.args }}
+
+  # Rebuild latest.json from the signed assets so Windows and macOS both appear,
+  # even if the two jobs overwrote each other's updater file.
+  updater:
+    needs: build
+    if: always() && !cancelled()
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge updater json
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.ref_name }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, subprocess, sys
+
+          tag = os.environ["TAG"]
+          repo = os.environ["REPO"]
+
+          def gh(*args, check=True):
+              p = subprocess.run(["gh", *args], capture_output=True)
+              if check and p.returncode:
+                  sys.stderr.write(p.stderr.decode())
+                  raise SystemExit(p.returncode)
+              return p
+
+          rel = json.loads(gh("release", "view", tag, "-R", repo, "--json", "assets,createdAt,body").stdout)
+          names = [a["name"] for a in rel["assets"]]
+          version = tag.lstrip("v")
+          base = f"https://github.com/{repo}/releases/download/{tag}/"
+
+          def sig_for(name: str) -> str:
+              sig = name + ".sig"
+              if sig not in names:
+                  raise SystemExit(f"missing {sig}")
+              gh("release", "download", tag, "-R", repo, "-p", sig, "-O", sig)
+              return open(sig, encoding="utf-8").read().strip()
+
+          platforms = {}
+          exe = next((n for n in names if n.endswith("x64-setup.exe")), None)
+          msi = next((n for n in names if n.endswith("x64_en-US.msi")), None)
+          app = next((n for n in names if n.endswith(".app.tar.gz")), None)
+          if exe:
+              s = sig_for(exe)
+              platforms["windows-x86_64-nsis"] = {"signature": s, "url": base + exe}
+          if msi:
+              s = sig_for(msi)
+              platforms["windows-x86_64"] = {"signature": s, "url": base + msi}
+              platforms["windows-x86_64-msi"] = {"signature": s, "url": base + msi}
+          if app:
+              s = sig_for(app)
+              for k in ("darwin-aarch64", "darwin-x86_64", "darwin-aarch64-app", "darwin-x86_64-app"):
+                  platforms[k] = {"signature": s, "url": base + app}
+
+          wins = any(k.startswith("windows") for k in platforms)
+          macs = any(k.startswith("darwin") for k in platforms)
+          if not (wins and macs):
+              raise SystemExit(f"incomplete platforms: {sorted(platforms)}")
+
+          out = {
+              "version": version,
+              "notes": (rel.get("body") or "Download the installer for your system below. Unsigned builds may show a one-time system warning.").strip(),
+              "pub_date": rel.get("createdAt") or "",
+              "platforms": platforms,
+          }
+          json.dump(out, open("latest.json", "w"), indent=2)
+          print("platforms:", *sorted(platforms))
+          PY
+          gh release upload "$TAG" latest.json --clobber --repo "$REPO"

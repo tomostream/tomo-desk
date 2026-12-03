@@ -59,3 +59,17 @@ export function safeThumb(url: string | null): string | null {
     return null;
   }
 }
+
+
+/** Latest fitting headline, skipping the usual quiet-hours and gap rules (user asked for news). */
+export function pickNewsOnDemand(items: NewsItem[], s: Settings, now: Date): NewsItem | null {
+  if (!s.news.enabled) return null;
+  const t = now.getTime();
+  const watched = new Set(s.watchlist);
+  const fresh = items.filter((n) => n.postedAt > t - MAX_AGE_MS && s.news.categories[n.category]);
+  const mine = fresh.filter((n) => n.category === "tokens" && n.mints.some((m) => watched.has(m))).sort((a, b) => b.postedAt - a.postedAt);
+  if (mine.length) return mine[0];
+  const rest = fresh.filter((n) => n.category !== "tokens");
+  rest.sort((a, b) => PRIORITY.indexOf(a.category) - PRIORITY.indexOf(b.category) || b.postedAt - a.postedAt);
+  return rest[0] ?? fresh.sort((a, b) => b.postedAt - a.postedAt)[0] ?? null;
+}

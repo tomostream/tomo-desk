@@ -2,8 +2,9 @@ import { LIMITS, type Signal, type TokenInfo, type Tier } from "../../shared/src
 import type { Env } from "./env";
 import { HttpError } from "./env";
 import { cacheGet } from "./cache";
+import { factsForTopic, guardCopy, loadPack, matchKnowledge, type KnowledgeLink } from "./knowledge";
 import { querySignals } from "./signals";
-import { searchToken, tokenInfo } from "./tokens";
+import { searchToken } from "./tokens";
 import { dayKey, isMint } from "./util";
 
 const STOP = new Set(["how","is","what","whats","the","a","an","of","on","about","price","doing","today","now","tell","me","do","does","you","it","this","that","token","coin","and","or","to","for","in","at","up","down","why","moving","going","with","think","are","can","show","give","any","any","good","buy","sell","right","tomo","hey","hi","please","market","solana"]);
@@ -69,7 +70,31 @@ export async function useChat(env: Env, key: string, tier: Tier): Promise<number
   return limit - used;
 }
 
-export async function answer(env: Env, tier: Tier, text: string, mintHint?: string): Promise<{ answer: string; token: TokenInfo | null }> {
+const TOMO_VOICE = "You are Tomo, a small friendly chibi companion on the user's desktop, soft-spoken and a little nerdy. Answer the question using ONLY the FACTS, in the first person. Reply in at most three short plain sentences. Never predict prices, never invent numbers, do not use dashes or emoji. Never mention OpenPets, mopen, Jakarta, Indonesia, or time zones. If the facts include Not financial advice, repeat that. If the facts do not answer the question, say so briefly.";
+
+export async function answer(env: Env, tier: Tier, text: string, mintHint?: string): Promise<{ answer: string; token: TokenInfo | null; links: KnowledgeLink[] }> {
+  const pack = await loadPack(env);
+  const topic = mintHint ? null : matchKnowledge(text, pack);
+  if (topic) {
+    let reply = "";
+    if (env.AI) {
+      try {
+        const out: any = await env.AI.run("@cf/meta/llama-3.1-8b-instruct" as any, {
+          messages: [
+            { role: "system", content: TOMO_VOICE },
+            { role: "user", content: `FACTS:\n${factsForTopic(topic)}\n\nQUESTION: ${text.slice(0, 300)}` },
+          ],
+          max_tokens: 140,
+        });
+        reply = cleanAnswer(String(out?.response ?? ""));
+      } catch {
+        reply = "";
+      }
+    }
+    if (!reply) reply = cleanAnswer(topic.answer);
+    return { answer: reply, token: null, links: topic.links };
+  }
+
   let token: TokenInfo | null = null;
   const cands = mintHint && isMint(mintHint) ? [mintHint] : extractCandidates(text);
   for (const c of cands) {
@@ -85,7 +110,7 @@ export async function answer(env: Env, tier: Tier, text: string, mintHint?: stri
     try {
       const out: any = await env.AI.run("@cf/meta/llama-3.1-8b-instruct" as any, {
         messages: [
-          { role: "system", content: "You are Tomo, a small friendly chibi companion on the user's desktop. Answer the question using ONLY the FACTS. Reply in at most two short plain sentences. Never predict prices, never give financial advice, never invent numbers, do not use dashes or emoji. If the facts do not answer the question, say so briefly." },
+          { role: "system", content: TOMO_VOICE },
           { role: "user", content: `FACTS:\n${facts}\n\nQUESTION: ${text.slice(0, 300)}` },
         ],
         max_tokens: 110,
@@ -96,5 +121,5 @@ export async function answer(env: Env, tier: Tier, text: string, mintHint?: stri
     }
   }
   if (!reply) reply = templateAnswer(token, signals, mood);
-  return { answer: reply, token };
+  return { answer: cleanAnswer(reply), token, links: [] };
 }

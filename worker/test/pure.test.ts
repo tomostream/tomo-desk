@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { checkTransfer } from "../src/billing";
 import { extractCandidates, cleanAnswer, fmtUsd } from "../src/chat";
+import { matchKnowledge, BUNDLED_PACK, guardCopy } from "../src/knowledge";
 import { detect, computeMood, flagsFor, volumeMultiple } from "../src/signals";
 import { parsePool } from "../src/gecko";
 import { sanitizeSettings, inQuietHours, DEFAULT_SETTINGS, ALL_SIGNAL_TYPES } from "../../shared/src/index";
@@ -118,6 +119,38 @@ describe("chat helpers", () => {
   it("formats money", () => {
     expect(fmtUsd(1_250_000)).toBe("$1.25M");
     expect(fmtUsd(0.00001234)).toBe("$0.0000123");
+  });
+});
+
+describe("knowledge pack", () => {
+  it("answers who Tomo is, the token CA, Awakening, and a bare CA question", () => {
+    expect(matchKnowledge("who are you")?.id).toBe("about");
+    expect(matchKnowledge("what is Tomo")?.id).toBe("about");
+    expect(matchKnowledge("what is Tomo Desk")?.id).toBe("desk");
+    expect(matchKnowledge("what is $TOMO")?.id).toBe("token");
+    expect(matchKnowledge("what is Awakening")?.id).toBe("awakening");
+    expect(matchKnowledge("CA?")?.id).toBe("token");
+    expect(matchKnowledge("contract address")?.answer).toContain("EMQGeopasoZZUqiPDErvSL1QqvGr5WfZ1hbcvmAf8C3Y");
+  });
+  it("leaves coin tickers to CoinGecko", () => {
+    expect(matchKnowledge("how is $BONK doing?")).toBeNull();
+    expect(matchKnowledge("what is the price of WIF")).toBeNull();
+    expect(matchKnowledge("how is $TOMO doing?")).toBeNull();
+  });
+  it("covers Voice, Studio, Desk, TV and socials", () => {
+    expect(matchKnowledge("what is Tomo Voice")?.id).toBe("voice");
+    expect(matchKnowledge("Grok Bot Studio")?.id).toBe("studio");
+    expect(matchKnowledge("what is Tomo Desk")?.id).toBe("desk");
+    expect(matchKnowledge("where can I watch Tomo TV")?.id).toBe("tv");
+    expect(matchKnowledge("what's your twitter")?.id).toBe("socials");
+  });
+  it("strips forbidden words and dashes", () => {
+    expect(guardCopy("hello from Jakarta — OpenPets")).toBe("hello from ,");
+  });
+  it("has a pack with links and no banned place names in copy", () => {
+    const blob = JSON.stringify(BUNDLED_PACK);
+    expect(blob).not.toMatch(/WIB|Jakarta|Indonesia|OpenPets|mopen|—/);
+    expect(BUNDLED_PACK.topics.every((t) => t.links.length && t.answer.length)).toBe(true);
   });
 });
 
