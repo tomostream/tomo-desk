@@ -12,6 +12,7 @@ import { inTauri } from "./native";
 import { CATEGORY_LABEL, enabledCategories, markNewsShown, pickNews, pickNewsOnDemand, safeThumb, timeAgo } from "./news";
 import { AMBIENT, describe, FLAG_LABEL, markShown, pickSignal, SIGNAL_LABEL, TIPS, blockedReason } from "./radar";
 import { CH, CW, FEET, FIG, Sprite, type AnimName } from "./sprite";
+import { clampDeskX, isDrag, ratioToX, xToRatio } from "./desk";
 import { currentTier, loadRuntime, loadSettings, saveRuntime, saveSettings, setAccount } from "./store";
 import { pushSoon, refreshAccount, syncSettings } from "./sync";
 
@@ -76,7 +77,7 @@ function startWalk(to: number): void {
   sprite.set(dir === 1 ? "run-right" : "run-left");
 }
 function wander(now: number): void {
-  if (mode !== "idle" || uiOpen > 0) return;
+  if (mode !== "idle" || uiOpen > 0 || dragging) return;
   if (now < nextWander) return;
   nextWander = now + 20_000 + Math.random() * 40_000;
   const margin = CW * S * 0.5 + 10;
@@ -408,7 +409,114 @@ async function showNewsOnDemand(): Promise<void> {
   newsBalloon(pick);
 }
 
+
+// ---- Drag along the bottom edge -------------------------------------------
+let dragging = false;
+let dragArmed = false;
+let dragStartX = 0;
+let dragStartClientX = 0;
+let dragStartClientY = 0;
+let ignoreClick = false;
+let deskMonitor: string | null = rt.deskMonitor;
+let lastDockAt = 0;
+
+function persistDesk(): void {
+  rt.deskXRatio = xToRatio(X, W);
+  rt.deskMonitor = deskMonitor;
+  saveRuntime(rt);
+  if (inTauri()) void invoke("save_desk_pos", { monitor: deskMonitor, x_ratio: rt.deskXRatio });
+}
+
+async function dockTo(opts: { monitorName?: string | null; followCursor?: boolean }): Promise<{ monitor: string | null; cursorX: number | null; changed: boolean } | null> {
+  if (!inTauri()) return null;
+  try {
+    const info = await invoke<{ monitor: string | null; width: number; height: number; cursorX: number | null; changed: boolean }>("dock_strip", {
+      monitor_name: opts.monitorName ?? null,
+      follow_cursor: !!opts.followCursor,
+    });
+    if (info.monitor) deskMonitor = info.monitor;
+    return info;
+  } catch {
+    return null;
+  }
+}
+
+function endDrag(): void {
+  if (!dragging && !dragArmed) return;
+  const wasDrag = dragging;
+  dragging = false;
+  dragArmed = false;
+  hitEl.style.cursor = "";
+  if (wasDrag) {
+    ignoreClick = true;
+    X = clampDeskX(X, W, CW * S);
+    place();
+    positionOverlays();
+    persistDesk();
+    if (mode !== "asleep") setIdle();
+    nextWander = performance.now() + 8000;
+    hitDirty = true;
+  }
+}
+
+function onTomoPointerDown(e: PointerEvent): void {
+  if (e.button !== 0) return;
+  if (mode === "asleep") return;
+  ignoreClick = false;
+  dragArmed = true;
+  dragging = false;
+  dragStartX = X;
+  dragStartClientX = e.clientX;
+  dragStartClientY = e.clientY;
+  try { hitEl.setPointerCapture(e.pointerId); } catch { /* browser preview without capture is fine */ }
+}
+
+function onTomoPointerMove(e: PointerEvent): void {
+  if (!dragArmed && !dragging) return;
+  const dx = e.clientX - dragStartClientX;
+  const dy = e.clientY - dragStartClientY;
+  if (!dragging) {
+    if (!isDrag(dx, dy)) return;
+    dragging = true;
+    closeMenu();
+    if (mode === "walk") { dir = 0; }
+    mode = "busy";
+    sprite.set("idle");
+    hitEl.style.cursor = "grabbing";
+  }
+  e.preventDefault();
+  X = clampDeskX(dragStartX + dx, W, CW * S);
+  place();
+  positionOverlays();
+  hitDirty = true;
+  // If the cursor has crossed onto another display, dock the strip there and keep Tomo under the pointer.
+  if (inTauri() && e.timeStamp - lastDockAt > 80) {
+    lastDockAt = e.timeStamp;
+    void (async () => {
+      const info = await dockTo({ followCursor: true });
+      if (info?.changed) {
+        W = window.innerWidth;
+        H = window.innerHeight;
+        if (info.cursorX != null) X = clampDeskX(info.cursorX, W, CW * S);
+        dragStartX = X;
+        dragStartClientX = e.clientX;
+        dragStartClientY = e.clientY;
+        place();
+        positionOverlays();
+        hitDirty = true;
+      }
+    })();
+  }
+}
+
+function onTomoPointerUp(e: PointerEvent): void {
+  if (e.button !== 0 && e.type !== "pointercancel") return;
+  endDrag();
+}
+
 function onTomoClick(): void {
+  if (ignoreClick) { ignoreClick = false; return; }
+  if (dragging) return;
   if (mode === "asleep") return wake();
   closeMenu();
   if (chatEl) return closeChat();
@@ -558,11 +666,25 @@ async function main(): Promise<void> {
   applyScale();
   W = window.innerWidth;
   H = window.innerHeight;
-  X = Math.min(W - 160, W * 0.78);
+  if (inTauri()) {
+    try {
+      const saved = await invoke<{ monitor: string | null; x_ratio: number }>("load_desk_pos");
+      if (typeof saved?.x_ratio === "number") rt.deskXRatio = saved.x_ratio;
+      if (saved?.monitor) { rt.deskMonitor = saved.monitor; deskMonitor = saved.monitor; }
+    } catch { /* first run, or an older build */ }
+    await dockTo({ monitorName: deskMonitor });
+    W = window.innerWidth;
+    H = window.innerHeight;
+  }
+  X = ratioToX(rt.deskXRatio, W, CW * S);
   place();
   sprite.set("wave", { once: true, onend: () => sprite.set("idle") });
 
   hitEl.addEventListener("click", onTomoClick);
+  hitEl.addEventListener("pointerdown", onTomoPointerDown);
+  hitEl.addEventListener("pointermove", onTomoPointerMove);
+  hitEl.addEventListener("pointerup", onTomoPointerUp);
+  hitEl.addEventListener("pointercancel", onTomoPointerUp);
   hitEl.addEventListener("contextmenu", (e) => {
     e.preventDefault();
     openMenu(e.clientX, e.clientY);
@@ -580,7 +702,7 @@ async function main(): Promise<void> {
   window.addEventListener("resize", () => {
     W = window.innerWidth;
     H = window.innerHeight;
-    X = Math.max(60, Math.min(W - 60, X));
+    if (!dragging) X = clampDeskX(X, W, CW * S);
     place();
     positionOverlays();
   });

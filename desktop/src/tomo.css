@@ -11,7 +11,7 @@ button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
 #stage{position:fixed;inset:0}
 .sp{display:block;background-repeat:no-repeat;pointer-events:none}
 .tomo{position:absolute;left:0;bottom:0;will-change:transform}
-.tomo-hit{position:absolute;left:26%;width:48%;top:13%;height:84%;cursor:pointer}
+.tomo-hit{position:absolute;left:26%;width:48%;top:13%;height:84%;cursor:grab}
 .tomo .sp{position:absolute;inset:0}
 
 .bal{position:absolute;width:336px;background:var(--bal);border:1px solid var(--bd);border-radius:20px;padding:14px 16px 13px;box-shadow:0 14px 34px rgba(0,0,0,.5);animation:pop .18s ease-out}

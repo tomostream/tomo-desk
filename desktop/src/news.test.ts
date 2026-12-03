@@ -5,7 +5,7 @@ import type { RuntimeState } from "./store";
 
 const noon = new Date("2026-12-02T12:00:00");
 const T = noon.getTime();
-const rt = (o: Partial<RuntimeState> = {}): RuntimeState => ({ muted: false, shownAt: [], lastByMint: {}, seen: [], lastAmbient: 0, lastMood: "flat", lastMoodAnim: 0, newsSeen: [], lastNewsAt: 0, ...o });
+const rt = (o: Partial<RuntimeState> = {}): RuntimeState => ({ muted: false, shownAt: [], lastByMint: {}, seen: [], lastAmbient: 0, lastMood: "flat", lastMoodAnim: 0, newsSeen: [], lastNewsAt: 0, deskXRatio: 0.78, deskMonitor: null, ...o });
 const item = (o: Partial<NewsItem> = {}): NewsItem => ({ id: "n1", title: "t", url: "https://x.test/a", image: null, source: "The Block", author: null, postedAt: T - 30 * 60_000, coinIds: [], mints: [], category: "market", ...o });
 const s = { ...DEFAULT_SETTINGS, watchlist: ["M1"] };
 

@@ -40,7 +40,7 @@ export function setEntitlement(e: Entitlement): void { localStorage.setItem(ENT,
 /** The server decides the tier. While payments are off it says "pro" for everyone. */
 export const currentTier = (): Tier => {
   const e = getEntitlement();
-  if (e) return e.tier;
+  if (e?.tier === "pro" || e?.tier === "free") return e.tier;
   // Early access: payments are off, so until the server says otherwise everyone has every feature.
   if (!getAccount()) return "pro";
   const a = getAccount();
@@ -78,14 +78,18 @@ export interface RuntimeState {
   /** News ids already shown, and when the last headline that was not about your tokens appeared. */
   newsSeen: string[];
   lastNewsAt: number;
+  /** Horizontal spot on the desk, 0-1 across the current display, plus that display's id. */
+  deskXRatio: number;
+  deskMonitor: string | null;
 }
 const RT = "tomo.runtime.v1";
 export function loadRuntime(): RuntimeState {
   try {
     const r = JSON.parse(localStorage.getItem(RT) ?? "{}") as Partial<RuntimeState>;
-    return { muted: !!r.muted, shownAt: r.shownAt ?? [], lastByMint: r.lastByMint ?? {}, seen: r.seen ?? [], lastAmbient: r.lastAmbient ?? 0, lastMood: r.lastMood ?? "flat", lastMoodAnim: r.lastMoodAnim ?? 0, newsSeen: r.newsSeen ?? [], lastNewsAt: r.lastNewsAt ?? 0 };
+    const ratio = typeof r.deskXRatio === "number" && Number.isFinite(r.deskXRatio) ? Math.min(1, Math.max(0, r.deskXRatio)) : 0.78;
+    return { muted: !!r.muted, shownAt: r.shownAt ?? [], lastByMint: r.lastByMint ?? {}, seen: r.seen ?? [], lastAmbient: r.lastAmbient ?? 0, lastMood: r.lastMood ?? "flat", lastMoodAnim: r.lastMoodAnim ?? 0, newsSeen: r.newsSeen ?? [], lastNewsAt: r.lastNewsAt ?? 0, deskXRatio: ratio, deskMonitor: typeof r.deskMonitor === "string" ? r.deskMonitor : null };
   } catch {
-    return { muted: false, shownAt: [], lastByMint: {}, seen: [], lastAmbient: 0, lastMood: "flat", lastMoodAnim: 0, newsSeen: [], lastNewsAt: 0 };
+    return { muted: false, shownAt: [], lastByMint: {}, seen: [], lastAmbient: 0, lastMood: "flat", lastMoodAnim: 0, newsSeen: [], lastNewsAt: 0, deskXRatio: 0.78, deskMonitor: null };
   }
 }
 export function saveRuntime(r: RuntimeState): void {
