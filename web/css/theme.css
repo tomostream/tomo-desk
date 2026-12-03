@@ -256,3 +256,4 @@ body,body.docs-page{background:var(--bg);color:var(--tx)}
 @media(max-width:900px){.acct-addr{max-width:96px;overflow:hidden;text-overflow:ellipsis}.acct-btn{padding:0 9px;gap:7px}.acct-plan{display:none}.acct-menu .acct-plan{display:inline-block}}
 
 @media(max-width:560px){.bw{min-height:600px}}
+.nav.over:not(.solid) .nav-gh{color:var(--tx)}

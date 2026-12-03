@@ -258,3 +258,13 @@ h2{font:900 clamp(40px,5.8vw,92px)/.88 var(--disp);text-transform:uppercase;lett
 .mini-bal .cg{font-size:9.5px;margin-top:6px}
 
 .plan-ft .btn.soon,.plan.pro .plan-ft .btn.soon,.plan.pro .plan-ft .btn.soon:hover{background:var(--ink);color:var(--mint-xl);border-color:var(--ink);opacity:.78;cursor:not-allowed;box-shadow:none}
+
+/* keep the slim nav on one line; size every .xg so unsized SVGs cannot blow the bar */
+.links{flex-wrap:nowrap;white-space:nowrap}
+.xg{width:1.05em;height:1.05em;flex:none;display:inline-block;vertical-align:-0.12em}
+.mnav .xf{display:inline-flex;align-items:center;gap:7px}
+.nav-gh{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;color:var(--tx2);flex:none}
+.nav-gh:hover{color:var(--tx)}
+.nav-gh svg{width:16px;height:16px;display:block}
+.nav-in,.nav-r{min-width:0}
+.nav-r{flex-wrap:nowrap}

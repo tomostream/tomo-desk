@@ -27,7 +27,8 @@
 
   var me = null;
   var box = h("div", { class: "acct", id: "acct" });
-  navR.insertBefore(box, navR.firstChild);
+  var burger = navR.querySelector(".burger");
+  navR.insertBefore(box, burger || null);
   var mbox = h("div", { class: "m-acct", id: "mAcct" });
   if (mnav) mnav.appendChild(mbox);
 
